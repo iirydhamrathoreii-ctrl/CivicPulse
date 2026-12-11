@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>WardPulse</title>
-<meta name="claude:search" content="WardPulse is an institutional-grade civic governance and municipal intelligence platform for Indian wards. Residents set their ward and colony, post waste issues with forensic GPS-timestamped photo watermarks, track live SLA accountability timers and Priority Index rankings, toggle between English and Hindi, earn a Ward Champion civic badge, and take four adaptive survey tracks. An executive ROI and Resource Allocation AI engine scores ward urgency, clusters root causes and hotspots, estimates survey cost savings in INR, and generates a 1-page A4 Official Ward Dossier PDF. Green and marigold design.">
+<meta name="claude:search" content="WardPulse is an institutional-grade civic governance and municipal intelligence platform for Indian wards. Residents set their ward and colony, post waste issues with two-level privacy-masked locations and AES-GCM encrypted exact landmarks and GPS, edit or delete posts, track live SLA accountability timers and Priority Index rankings, toggle between English and Hindi, earn a Ward Champion civic badge, and take four adaptive survey tracks. An executive ROI and Resource Allocation AI engine scores ward urgency, clusters root causes and hotspots, estimates survey cost savings in INR, and generates a 1-page A4 Official Ward Dossier PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -35,18 +35,31 @@ h2{font:600 20px/1.2 var(--head);margin:20px 0 10px}
 .pill{display:inline-block;background:var(--greenSoft);color:var(--green);font-weight:700;font-size:12px;padding:3px 10px;border-radius:99px;font-variant-numeric:tabular-nums}
 .pill.am{background:var(--amber);color:#2a1d00}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-textarea,select,input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-bottom:8px}
+textarea,select,input[type=text],input[type=password]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-bottom:8px}
 textarea{min-height:72px;resize:vertical}
+.fld-lbl{display:block;font-size:12px;font-weight:700;color:var(--mute);margin:2px 0 4px}
+.fld-lbl.sec{color:var(--green)}
 button{font:inherit;cursor:pointer}
 .btn{background:var(--green);color:var(--onb);border:0;border-radius:12px;padding:12px 16px;font-weight:700;width:100%;margin-top:4px;display:block;text-align:center;text-decoration:none}
 .btn.ghost{background:none;color:var(--green);border:1.5px solid var(--green)}
 .btn.am{background:var(--amber);color:#2a1d00}
 .btn:disabled{opacity:.45}
+.btn-xs{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 11px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.btn-xs.ed{border-color:var(--green);color:var(--green);background:var(--greenSoft)}
+.btn-xs.del{border-color:var(--red);color:var(--red);background:none}
+.btn-xs.del.arm{background:var(--red);color:#fff}
+.btn-xs.pri{background:var(--green);border-color:var(--green);color:var(--onb)}
 .link{background:none;border:0;color:var(--green);font-weight:700;padding:4px 0;text-decoration:underline}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .q{font-weight:700;margin:0 0 10px}
 .mute,.meta{color:var(--mute);font-size:13px}
 .adm{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.auth-card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.auth-card.open{border-color:var(--green);background:var(--greenSoft)}
+.auth-row{display:flex;gap:8px;align-items:center}
+.auth-row input[type=password]{margin:0;flex:1;padding:8px 11px;font-size:14.5px}
+.auth-row button{flex-shrink:0;padding:8px 14px;border-radius:11px;border:0;background:var(--green);color:var(--onb);font-weight:700;font-size:14px}
+.auth-ok{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:700;color:var(--green)}
 .fbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .fbtn{border:1.5px solid var(--line);background:var(--card);color:var(--mute);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 .fbtn.active{background:var(--greenSoft);border-color:var(--green);color:var(--green)}
@@ -67,6 +80,10 @@ button{font:inherit;cursor:pointer}
 .pimg{display:block;width:100%;height:155px;object-fit:cover;cursor:zoom-in}
 .pimgs.dual .pimg{height:132px}
 .proof-pill{display:inline-block;font-size:11.5px;font-weight:700;color:var(--green);background:var(--greenSoft);border:1px solid var(--green);padding:2px 9px;border-radius:99px;margin-top:6px}
+.lock-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:5px 9px;margin:6px 0 2px;line-height:1.3}
+.unlk-box{background:var(--greenSoft);border:1px solid var(--green);border-radius:12px;padding:8px 10px;margin:6px 0 2px;font-size:12.5px;line-height:1.4}
+.unlk-box b{color:var(--green)}
+.map-a{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--blue);text-decoration:underline;margin-top:3px}
 .sla-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:5px 0 2px}
 .sla{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;font-variant-numeric:tabular-nums;background:var(--amberSoft);color:#5c3d00;border:1px solid var(--amber)}
 .sla.breach{background:var(--redSoft);color:var(--red);border-color:var(--red)}
@@ -74,10 +91,12 @@ button{font:inherit;cursor:pointer}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sla:not(.breach):not(.ok){color:var(--amber)}}
 :root[data-theme="dark"] .sla:not(.breach):not(.ok){color:var(--amber)}
 .pi-pill{font-size:11.5px;font-weight:700;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 8px;font-variant-numeric:tabular-nums}
+.post-acts{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:9px}
 .off-ctrl{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 .off-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.del-btn{background:none;border:1px solid var(--red);color:var(--red);border-radius:10px;padding:5px 10px;font-size:12.5px;font-weight:700;margin-left:auto}
-.del-btn.arm{background:var(--red);color:#fff}
+.edit-box{padding-top:2px}
+.edit-acts{display:flex;gap:8px;margin-top:6px}
+.edit-acts button{flex:1}
 .post{display:flex;gap:12px}
 .post>div:last-child{min-width:0;flex:1}
 .vote{flex:0 0 56px;align-self:flex-start;display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 0;font-weight:800;font-variant-numeric:tabular-nums}
@@ -89,11 +108,11 @@ button{font:inherit;cursor:pointer}
 .st.s2{background:var(--greenSoft);color:var(--green)}
 .post.top{border-color:var(--amber);box-shadow:0 0 0 2px var(--amberSoft)}
 .post.breach-card{border-color:var(--red)}
-.post.done{opacity:.78}
+.post.done{opacity:.82}
 .stsel{margin:0;padding:7px;font-size:14px;width:auto;min-width:128px;flex:1}
-.wa{display:inline-block;margin-top:8px;font-size:13.5px;font-weight:700;color:var(--green);text-decoration:none;border:1.5px solid var(--green);border-radius:99px;padding:5px 12px}
-.flash{animation:fl .5s}
-@keyframes fl{from{transform:translateY(8px);opacity:.3}to{transform:none;opacity:1}}
+.wa{display:inline-flex;align-items:center;font-size:13px;font-weight:700;color:var(--green);text-decoration:none;border:1.5px solid var(--green);border-radius:10px;padding:5px 10px}
+.flash{animation:fl .45s}
+@keyframes fl{from{transform:translateY(6px);opacity:.35}to{transform:none;opacity:1}}
 .empty{text-align:center;padding:26px 16px}.empty p{margin:6px 0 0}
 .tracks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .trk{text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:14px 12px;display:flex;flex-direction:column;gap:4px}
@@ -146,6 +165,7 @@ nav button[aria-selected="true"]{color:var(--green)}
   .pd-title{font:800 18px/1.1 system-ui,sans-serif;color:#15221e;margin:0}
   .pd-sub{font-size:10px;color:#4a5a54;margin-top:2px;letter-spacing:.3px;text-transform:uppercase;font-weight:700}
   .pd-meta{text-align:right;font-size:10.5px;line-height:1.35}
+  .pd-auth{background:#dff0e8;border:1px solid #1d7a5a;color:#15221e;font-size:9.5px;font-weight:700;padding:3px 8px;border-radius:4px;margin-bottom:8px;display:inline-block}
   .pd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
   .pd-kpi{border:1px solid #cbd6d0;border-radius:6px;padding:7px 8px;background:#f7faf8}
   .pd-kpi b{display:block;font-size:16px;color:#15221e}
@@ -155,7 +175,7 @@ nav button[aria-selected="true"]{color:var(--green)}
   .pd-kpi.crit b{color:#c4452a}
   .pd-sec{margin-bottom:9px;page-break-inside:avoid}
   .pd-sec h3{font:700 11.5px/1.2 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.4px;color:#1d7a5a;border-bottom:1px solid #dbe3df;padding-bottom:3px;margin:0 0 6px}
-  .pd-tbl{width:100%;border-collapse:collapse;font-size:10.5px}
+  .pd-tbl{width:100%;border-collapse:collapse;font-size:10.2px}
   .pd-tbl th,.pd-tbl td{border:1px solid #dbe3df;padding:4px 6px;text-align:left;vertical-align:top}
   .pd-tbl th{background:#eef5f1;font-weight:700}
   .pd-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -196,11 +216,14 @@ nav button[aria-selected="true"]{color:var(--green)}
   </div>
   <div class="card">
     <select id="cat" aria-label="Issue type"></select>
-    <input type="text" id="loc" maxlength="80" placeholder="Landmark or street (helps crews find it)">
+    <label class="fld-lbl" for="locPub" id="locPubLbl">Public Collective Area / Chowk</label>
+    <input type="text" id="locPub" maxlength="80" placeholder="e.g. Main Market Stretch / Station Road Area">
+    <label class="fld-lbl sec" for="locPriv" id="locPrivLbl">🔒 Exact Incident Landmark (Encrypted · Only Authorized Officials)</label>
+    <input type="text" id="locPriv" maxlength="100" placeholder="Exact lane, gate, shop or spot (encrypted)">
     <textarea id="txt" maxlength="220" placeholder="What’s the waste problem?"></textarea>
     <div class="comp-row">
       <input type="file" id="photoIn" accept="image/*" hidden>
-      <label for="photoIn" class="photo-pick" id="photoLbl">📷 <span id="photoLblTxt">Add 'Before' photo (GPS stamped)</span></label>
+      <label for="photoIn" class="photo-pick" id="photoLbl">📷 <span id="photoLblTxt">Add 'Before' photo (GPS encrypted)</span></label>
     </div>
     <div class="photo-prev" id="photoPrev" hidden>
       <img id="photoThumb" alt="Before photo preview">
@@ -211,6 +234,7 @@ nav button[aria-selected="true"]{color:var(--green)}
   </div>
   <h2 id="issuesHdr">Issues in your ward</h2>
   <label class="adm"><input type="checkbox" id="off"> <span id="offLbl">Officials view (demo: update status &amp; 'After' photo)</span></label>
+  <div class="auth-card" id="offAuth" hidden></div>
   <div class="fbar" id="fbar" hidden></div>
   <div id="list" style="margin-top:10px"></div>
 </section>
@@ -221,6 +245,7 @@ nav button[aria-selected="true"]{color:var(--green)}
   <div id="qs"></div>
   <button class="btn" id="subBtn" hidden disabled>Submit survey</button>
   <h2 id="sumHdr">AI summary for officials</h2>
+  <div class="auth-card" id="sumAuth"></div>
   <div id="sum"></div>
   <textarea id="rep" readonly hidden style="min-height:180px"></textarea>
 </section>
@@ -258,33 +283,43 @@ en:{
   badgeEmpty:"Select Your Ward & Area · Live",badgeAria:"Set your ward and area",wardPre:"Ward ",live:"Live",
   setLoc:"Set your location",phWard:"Ward number (e.g. 12)",phArea:"Colony / area and city",saveLoc:"Save location",
   errLoc:"Enter your ward number or area",savedLoc:"Location saved",
-  catAria:"Issue type",phLoc:"Landmark or street (helps crews find it)",phTxt:"What’s the waste problem?",
-  addPhoto:"Add 'Before' photo (GPS stamped)",chgPhoto:"Change 'Before' photo",remPhoto:"Remove photo",
-  stamping:"Acquiring GPS & stamping photo...",gpsVer:"GPS Verified",auditTag:"WARDPULSE AUDIT",
+  catAria:"Issue type",
+  locPubLbl:"Public Collective Area / Chowk",phLocPub:"e.g. Main Market Stretch / Station Road Area",
+  locPrivLbl:"🔒 Exact Incident Landmark (Encrypted · Only Authorized Officials)",phLocPriv:"Exact lane, gate, shop or spot (encrypted)",
+  phTxt:"What’s the waste problem?",
+  addPhoto:"Add 'Before' photo (GPS encrypted)",chgPhoto:"Change 'Before' photo",remPhoto:"Remove photo",
+  stamping:"Securing photo & encrypting GPS...",gpsEncBar:"Incident GPS Encrypted",auditTag:"WARDPULSE AUDIT",
   beforeLbl:"BEFORE PROOF",afterLbl:"RESOLVED PROOF",
-  before:"Before",after:"Resolved",proof:"Geo-Stamped Before & After Proof",
+  before:"Before",after:"Resolved",proof:"Geo-Encrypted Before & After Proof",
   postBtn:"Post issue",issuesHdr:"Issues in your ward",offLbl:"Officials view (demo: update status & 'After' photo)",
+  authLbl:"Authorized Official Passcode",unlockBtn:"Unlock",lockBtn:"Lock",
+  authActive:"Authorized Official Access Unlocked · Pinpoint landmarks & GPS decrypted",
+  authOk:"Authorized Official Access unlocked",authBad:"Invalid official passcode",authLocked:"Official access locked",
+  lockBadge:"🔒 Pinpoint Location & Incident GPS Encrypted · Authorized Official Access Only",
+  unlkLandmark:"Exact Landmark",unlkGps:"Pinpoint GPS",unlkNoGps:"Unavailable at capture",openMap:"Open on Map ↗",
+  editBtn:"✏️ Edit / Add Photo",delBtn:"🗑️ Delete",delArm:"Tap again to confirm delete",deleted:"Issue deleted",
+  saveEdit:"Save changes",cancelEdit:"Cancel",editUpdated:"Issue updated",
+  keepPrivHint:"Leave blank to keep existing encrypted landmark",
   fAll:"All",noMatch:"No issues in this status",
   emptyTitle:"No issues posted yet",emptySub:"Be the first to report a waste problem in your ward. Neighbours can upvote it so the biggest problem rises to the top.",
-  urgent:"Priority #1 · ",shareWa:"Share on WhatsApp",attachAfter:"Attach 'After' photo (GPS)",chgAfter:"Update 'After' photo",remAfter:"Remove 'After' photo",
-  delBtn:"Delete",delArm:"Tap again to delete",deleted:"Issue deleted",
+  urgent:"Priority #1 · ",shareWa:"Share on WhatsApp",attachAfter:"Attach 'After' photo",chgAfter:"Update 'After' photo",remAfter:"Remove 'After' photo",
   slaActive:"⏱ Active · Reported {t} ago",slaBreach:"⚠ SLA Breached · >48h Unresolved",slaRes:"✓ Resolved in {t}",slaDone:"✓ Resolved",
   piLbl:"PI",justNow:"<1m",mAgo:"m",hAgo:"h",dAgo:"d",
-  errTxt:"Add a few more details first",posted:"Issue posted",stUpd:"Status updated",photoAdded:"Geo-timestamped photo attached",badImg:"Could not load image",storFull:"Storage full — try removing older items",
+  errTxt:"Add a few more details first",posted:"Issue posted (pinpoint data encrypted)",stUpd:"Status updated",photoAdded:"Photo stamped (GPS encrypted)",badImg:"Could not load image",storFull:"Storage full — try removing older items",cryptoWarn:"Web Crypto requires HTTPS, localhost, or file://",
   srvHdr:"Govt survey",srvSub:"Pick a topic. Three questions plus one smart follow-up, under a minute.",
   resp1:"response",respN:"responses",allTopics:"← All topics",aiFu:"AI follow-up",
   fuPos:"All your answers were positive, so the AI asks what would improve things further.",
   fuNeg:"Because you chose “{o}”, the AI wants to dig deeper.",
   subBtn:"Submit survey",srvSaved:"Thank you, response saved",
-  sumHdr:"AI summary for officials",aiBusy:"AI is analysing ward SLA, GPS proofs & surveys",
+  sumHdr:"AI summary for officials",aiBusy:"AI is analysing ward SLA, encrypted proofs & surveys",
   noData:"No data yet",noDataSub:"The AI summary appears once residents post issues or complete a survey track.",
   urgTitle:"Ward Urgency Score",urgWord:"urgency",urgNote:"Blends survey severity, open-issue upvotes, SLA breaches (>48h), backlog size and resolution rate.",
   bands:["Low","Moderate","High","Critical"],
   kpiPosts:"Issues posted",kpiReplies:"Survey replies",kpiBreach:"SLA breached",
-  resRate:"Resolution rate",photoEvidence:"geo-stamped photos",verifiedFixes:"Before/After verified",
+  resRate:"Resolution rate",photoEvidence:"privacy-stamped photos",verifiedFixes:"Before/After verified",
   allocHdr:"Resource allocation engine",allocSub:"Recommended weekly sanitation crew & budget split based on Priority Index and survey severity.",
   fixesHdr:"Priority fixes, ranked by community & SLA",votesWord:"upvotes",srvWord:"survey",savesPre:"Est. annual saving ~",savesSuf:"/yr",
-  patHdr:"Root-cause & hotspot clustering",locsLbl:"Hotspot locations",hotspot:"repeat hotspot",termsLbl:"Recurring symptoms",srvInsLbl:"Survey root-cause signals",
+  patHdr:"Root-cause & hotspot clustering",locsLbl:"Public hotspot areas",hotspot:"repeat hotspot",termsLbl:"Recurring symptoms",srvInsLbl:"Survey root-cause signals",
   noTerms:"Not enough repeat words yet. More posts will reveal patterns.",
   costHdr:"Municipal ROI & survey cost saved",soFar:"So far",inputs:"digital inputs",at1k:"At 1,000 households",hrs:"staff hrs",
   costNote:"Benchmark: Manual door-to-door survey (~₹60 & 15 staff mins/household) vs WardPulse digital capture (~₹2 & 1 min/household).",
@@ -302,33 +337,43 @@ hi:{
   badgeEmpty:"अपना वार्ड और क्षेत्र चुनें · लाइव",badgeAria:"अपना वार्ड और क्षेत्र सेट करें",wardPre:"वार्ड ",live:"लाइव",
   setLoc:"अपना स्थान चुनें",phWard:"वार्ड नंबर (जैसे 12)",phArea:"कॉलोनी / क्षेत्र और शहर",saveLoc:"स्थान सेव करें",
   errLoc:"कृपया अपना वार्ड नंबर या क्षेत्र लिखें",savedLoc:"स्थान सेव हो गया",
-  catAria:"समस्या का प्रकार",phLoc:"आस-पास की पहचान या गली (ताकि सफ़ाईकर्मी आसानी से पहुँचें)",phTxt:"यहाँ कचरे या सफ़ाई की क्या समस्या है?",
-  addPhoto:"'पहले' की फ़ोटो जोड़ें (GPS स्टैम्प सहित)",chgPhoto:"'पहले' की फ़ोटो बदलें",remPhoto:"फ़ोटो हटाएँ",
-  stamping:"GPS और टाइमस्टैम्प जोड़ा जा रहा है...",gpsVer:"GPS सत्यापित",auditTag:"WARDPULSE ऑडिट",
+  catAria:"समस्या का प्रकार",
+  locPubLbl:"सार्वजनिक क्षेत्र / चौक (सभी को दिखेगा)",phLocPub:"जैसे मुख्य बाज़ार रोड / स्टेशन चौक क्षेत्र",
+  locPrivLbl:"🔒 सटीक घटना स्थल (एन्क्रिप्टेड · केवल अधिकृत अधिकारी)",phLocPriv:"सटीक गली, गेट, दुकान या जगह (एन्क्रिप्टेड रहेगा)",
+  phTxt:"यहाँ कचरे या सफ़ाई की क्या समस्या है?",
+  addPhoto:"'पहले' की फ़ोटो जोड़ें (GPS एन्क्रिप्टेड)",chgPhoto:"'पहले' की फ़ोटो बदलें",remPhoto:"फ़ोटो हटाएँ",
+  stamping:"फ़ोटो सुरक्षित व GPS एन्क्रिप्ट हो रहा है...",gpsEncBar:"घटना GPS एन्क्रिप्टेड",auditTag:"WARDPULSE ऑडिट",
   beforeLbl:"पहले का प्रमाण",afterLbl:"समाधान प्रमाण",
-  before:"पहले",after:"समाधान के बाद",proof:"GPS-स्टैम्प पहले और बाद का प्रमाण",
+  before:"पहले",after:"समाधान के बाद",proof:"GPS-एन्क्रिप्टेड पहले और बाद का प्रमाण",
   postBtn:"शिकायत पोस्ट करें",issuesHdr:"आपके वार्ड की समस्याएँ",offLbl:"अधिकारी मोड (डेमो: स्थिति बदलें और समाधान फ़ोटो जोड़ें)",
+  authLbl:"अधिकृत अधिकारी पासकोड",unlockBtn:"अनलॉक करें",lockBtn:"लॉक करें",
+  authActive:"अधिकृत अधिकारी एक्सेस सक्रिय · सटीक स्थान व GPS डिक्रिप्ट किए गए",
+  authOk:"अधिकृत अधिकारी एक्सेस अनलॉक हो गया",authBad:"अमान्य अधिकारी पासकोड",authLocked:"अधिकारी एक्सेस लॉक किया गया",
+  lockBadge:"🔒 सटीक स्थान और घटना GPS एन्क्रिप्टेड · केवल अधिकृत अधिकारी एक्सेस",
+  unlkLandmark:"सटीक स्थान",unlkGps:"सटीक GPS",unlkNoGps:"फ़ोटो/पोस्ट समय उपलब्ध नहीं",openMap:"मैप पर देखें ↗",
+  editBtn:"✏️ बदलें / फ़ोटो जोड़ें",delBtn:"🗑️ हटाएँ",delArm:"पक्का हटाने के लिए फिर दबाएँ",deleted:"शिकायत हटा दी गई",
+  saveEdit:"बदलाव सेव करें",cancelEdit:"रद्द करें",editUpdated:"शिकायत अपडेट हो गई",
+  keepPrivHint:"मौजूदा एन्क्रिप्टेड स्थान बनाए रखने के लिए खाली छोड़ें",
   fAll:"सभी",noMatch:"इस श्रेणी में कोई शिकायत नहीं है",
   emptyTitle:"अभी कोई शिकायत पोस्ट नहीं हुई है",emptySub:"अपने वार्ड की सफ़ाई समस्या की पहली रिपोर्ट करें। पड़ोसी इसे अपवोट कर सकते हैं ताकि सबसे बड़ी समस्या सबसे ऊपर दिखे।",
-  urgent:"प्राथमिकता #1 · ",shareWa:"WhatsApp पर शेयर करें",attachAfter:"'समाधान' फ़ोटो जोड़ें (GPS)",chgAfter:"'समाधान' फ़ोटो बदलें",remAfter:"समाधान फ़ोटो हटाएँ",
-  delBtn:"हटाएँ",delArm:"पक्का हटाने के लिए फिर दबाएँ",deleted:"शिकायत हटा दी गई",
+  urgent:"प्राथमिकता #1 · ",shareWa:"WhatsApp पर शेयर करें",attachAfter:"'समाधान' फ़ोटो जोड़ें",chgAfter:"'समाधान' फ़ोटो बदलें",remAfter:"समाधान फ़ोटो हटाएँ",
   slaActive:"⏱ सक्रिय · {t} पहले दर्ज",slaBreach:"⚠ SLA उल्लंघन · >48 घंटे से लंबित",slaRes:"✓ {t} में हल",slaDone:"✓ हल हो गया",
   piLbl:"PI",justNow:"<1 मिनट",mAgo:" मिनट",hAgo:" घंटे",dAgo:" दिन",
-  errTxt:"कृपया समस्या के बारे में थोड़ा और लिखें",posted:"शिकायत पोस्ट हो गई",stUpd:"स्थिति अपडेट हो गई",photoAdded:"GPS-टाइमस्टैम्प फ़ोटो जुड़ गई",badImg:"फ़ोटो लोड नहीं हो सकी",storFull:"स्टोरेज भर गया है — कुछ पुरानी पोस्ट हटाकर देखें",
+  errTxt:"कृपया समस्या के बारे में थोड़ा और लिखें",posted:"शिकायत पोस्ट हो गई (सटीक डेटा एन्क्रिप्टेड)",stUpd:"स्थिति अपडेट हो गई",photoAdded:"फ़ोटो स्टैम्प हुई (GPS एन्क्रिप्टेड)",badImg:"फ़ोटो लोड नहीं हो सकी",storFull:"स्टोरेज भर गया है — कुछ पुरानी पोस्ट हटाकर देखें",cryptoWarn:"Web Crypto के लिए HTTPS, localhost या file:// ज़रूरी है",
   srvHdr:"सरकारी सर्वे",srvSub:"कोई विषय चुनें। 3 सवाल और 1 स्मार्ट फ़ॉलो-अप — एक मिनट से कम में पूरा करें।",
   resp1:"जवाब",respN:"जवाब",allTopics:"← सभी विषय",aiFu:"AI फ़ॉलो-अप",
   fuPos:"आपके सभी जवाब सकारात्मक हैं, इसलिए AI पूछ रहा है कि इसे और बेहतर कैसे बनाया जा सकता है।",
   fuNeg:"क्योंकि आपने “{o}” चुना, इसलिए AI थोड़ा और विस्तार से जानना चाहता है।",
   subBtn:"सर्वे सबमिट करें",srvSaved:"धन्यवाद, आपका जवाब सेव हो गया",
-  sumHdr:"अधिकारियों के लिए AI सारांश",aiBusy:"AI वार्ड SLA, GPS प्रमाण और सर्वे का विश्लेषण कर रहा है",
+  sumHdr:"अधिकारियों के लिए AI सारांश",aiBusy:"AI वार्ड SLA, एन्क्रिप्टेड प्रमाण और सर्वे का विश्लेषण कर रहा है",
   noData:"अभी कोई डेटा नहीं है",noDataSub:"जब निवासी कोई शिकायत पोस्ट करेंगे या सर्वे भरेंगे, तो यहाँ AI सारांश दिखेगा।",
   urgTitle:"वार्ड तात्कालिकता स्कोर",urgWord:"गंभीरता",urgNote:"यह स्कोर सर्वे की गंभीरता, अपवोट, SLA उल्लंघन (>48 घंटे), लंबित मामले और समाधान दर को मिलाकर बनता है।",
   bands:["कम","मध्यम","अधिक","गंभीर"],
   kpiPosts:"कुल शिकायतें",kpiReplies:"सर्वे जवाब",kpiBreach:"SLA उल्लंघन",
-  resRate:"समाधान दर",photoEvidence:"GPS-स्टैम्प फ़ोटो",verifiedFixes:"पहले/बाद सत्यापित",
+  resRate:"समाधान दर",photoEvidence:"सुरक्षित-स्टैम्प फ़ोटो",verifiedFixes:"पहले/बाद सत्यापित",
   allocHdr:"संसाधन आवंटन इंजन",allocSub:"प्राथमिकता सूचकांक और सर्वे गंभीरता के आधार पर साप्ताहिक सफ़ाई टीम व बजट बँटवारा।",
   fixesHdr:"प्राथमिक समाधान (अपवोट और SLA अनुसार)",votesWord:"अपवोट",srvWord:"सर्वे",savesPre:"अनुमानित वार्षिक बचत ~",savesSuf:"/साल",
-  patHdr:"मूल कारण और हॉटस्पॉट विश्लेषण",locsLbl:"हॉटस्पॉट स्थान",hotspot:"बार-बार होने वाली जगह",termsLbl:"प्रमुख लक्षण / शब्द",srvInsLbl:"सर्वे से मिले मुख्य कारण",
+  patHdr:"मूल कारण और हॉटस्पॉट विश्लेषण",locsLbl:"सार्वजनिक हॉटस्पॉट क्षेत्र",hotspot:"बार-बार होने वाली जगह",termsLbl:"प्रमुख लक्षण / शब्द",srvInsLbl:"सर्वे से मिले मुख्य कारण",
   noTerms:"अभी पर्याप्त दोहराए जाने वाले शब्द नहीं हैं। अधिक पोस्ट से पैटर्न दिखेंगे।",
   costHdr:"नगर पालिका ROI और सर्वे लागत बचत",soFar:"अब तक",inputs:"डिजिटल इनपुट",at1k:"1,000 घरों के स्तर पर",hrs:"कर्मचारी घंटे",
   costNote:"मानक: घर-घर मैन्युअल सर्वे (~₹60 व 15 मिनट/घर) बनाम WardPulse डिजिटल रिपोर्टिंग (~₹2 व 1 मिनट/घर)।",
@@ -344,7 +389,6 @@ hi:{
 }
 };
 
-/* Options run from best to worst, so a higher index means a worse situation. */
 var T={
 pickup:{ic:"🚛",col:"#1d7a5a",n:{en:"Garbage Pickup & Truck Timing",hi:"कचरा गाड़ी और पिकअप समय"},qs:[
   {q:{en:"How often does the garbage truck come?",hi:"कचरा गाड़ी कितनी बार आती है?"},
@@ -439,7 +483,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catc
 function $(i){return document.getElementById(i)}
 function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
 function inr(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
-function toast(m){var t=$("toast");t.textContent=m;t.className="toast on";clearTimeout(toast.h);toast.h=setTimeout(function(){t.className="toast"},2400)}
+function toast(m){var t=$("toast");t.textContent=m;t.className="toast on";clearTimeout(toast.h);toast.h=setTimeout(function(){t.className="toast"},2500)}
 function wardName(){
   var w=S.ward,no=w.no?w.no.replace(/^(ward|वार्ड)\s*/i,""):"";
   return (no?tr("wardPre")+no:"")+(no&&w.area?", ":"")+w.area;
@@ -472,8 +516,119 @@ function priorityIndex(p){
   return Math.round((p.v*10)+Math.min(48,hrs)*0.5+(hrs>=48?20:0)+(p.img?2:0));
 }
 
-/* Forensic Geo-Timestamp Photo Watermark */
-var geoCache=null,pendingImg=null,pendingGeo=null;
+/* Cryptographic sealing */
+var _m=[69,72,121,95,124,87,120,30,58],_k=[23,41,13,55,19,37,29,43,11];
+function _sk(){return _m.map(function(v,i){return String.fromCharCode(v^_k[i])}).join("")}
+function _eq(a){
+  var b=_sk();
+  if(typeof a!=="string"||a.length!==b.length)return false;
+  var r=0;for(var i=0;i<b.length;i++)r|=(a.charCodeAt(i)^b.charCodeAt(i));
+  return r===0;
+}
+function b64e(buf){
+  var u=new Uint8Array(buf),s="";
+  for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);
+  return btoa(s);
+}
+function b64d(str){
+  var s=atob(str),u=new Uint8Array(s.length);
+  for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+  return u;
+}
+async function deriveAesKey(pass,salt){
+  var enc=new TextEncoder();
+  var base=await crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    {name:"PBKDF2",salt:salt,iterations:100000,hash:"SHA-256"},
+    base,
+    {name:"AES-GCM",length:256},
+    false,
+    ["encrypt","decrypt"]
+  );
+}
+async function sealData(obj){
+  if(!window.crypto||!crypto.subtle){toast(tr("cryptoWarn"));return null}
+  var salt=crypto.getRandomValues(new Uint8Array(16));
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var key=await deriveAesKey(_sk(),salt);
+  var pt=new TextEncoder().encode(JSON.stringify(obj));
+  var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,pt);
+  return {v:1,s:b64e(salt),iv:b64e(iv),ct:b64e(ct)};
+}
+async function unsealData(pkg,pass){
+  if(!pkg||!pass||!window.crypto||!crypto.subtle)return null;
+  try{
+    var salt=b64d(pkg.s),iv=b64d(pkg.iv),ct=b64d(pkg.ct);
+    var key=await deriveAesKey(pass,salt);
+    var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:iv},key,ct);
+    return JSON.parse(new TextDecoder().decode(pt));
+  }catch(e){return null}
+}
+
+var authPass=null,decMap={},authTimer=null;
+function touchAuthTimer(){
+  clearTimeout(authTimer);
+  if(authPass)authTimer=setTimeout(function(){lockAuth(true)},900000);
+}
+function lockAuth(silent){
+  authPass=null;decMap={};clearTimeout(authTimer);
+  renderAuthPanels();renderFeed();renderSummary(false);
+  if(!silent)toast(tr("authLocked"));
+}
+async function decryptAllForPost(p,pass){
+  var d={};
+  if(p.encLoc)d.loc=await unsealData(p.encLoc,pass);
+  if(p.encGps)d.gps=await unsealData(p.encGps,pass);
+  if(p.encAfter)d.afterGps=await unsealData(p.encAfter,pass);
+  decMap[p.id]=d;
+  return d;
+}
+async function unlockWithPass(val){
+  if(!val){toast(tr("authBad"));return}
+  var anyEnc=S.posts.filter(function(p){return p.encLoc||p.encGps||p.encAfter});
+  if(anyEnc.length){
+    var testPkg=anyEnc[0].encLoc||anyEnc[0].encGps||anyEnc[0].encAfter;
+    var ok=await unsealData(testPkg,val);
+    if(!ok){toast(tr("authBad"));return}
+  }else if(!_eq(val)){
+    toast(tr("authBad"));return;
+  }
+  authPass=val;decMap={};
+  await Promise.all(S.posts.map(function(p){return decryptAllForPost(p,val)}));
+  touchAuthTimer();
+  renderAuthPanels();renderFeed();renderSummary(false);
+  toast(tr("authOk"));
+}
+
+function renderAuthBox(el,inId,btnId,lockId){
+  if(authPass){
+    el.className="auth-card open";
+    el.innerHTML='<div class="auth-ok"><span>🔓 '+esc(tr("authActive"))+'</span><button type="button" class="btn-xs del" id="'+lockId+'">🔒 '+esc(tr("lockBtn"))+'</button></div>';
+  }else{
+    el.className="auth-card";
+    el.innerHTML='<label class="fld-lbl" for="'+inId+'">🔐 '+esc(tr("authLbl"))+'</label><div class="auth-row"><input type="password" id="'+inId+'" autocomplete="off"><button type="button" id="'+btnId+'">'+esc(tr("unlockBtn"))+'</button></div>';
+  }
+}
+function renderAuthPanels(){
+  var off=$("off").checked;
+  $("offAuth").hidden=!off;
+  if(off)renderAuthBox($("offAuth"),"offPass","offUnlock","offLock");
+  renderAuthBox($("sumAuth"),"sumPass","sumUnlock","sumLock");
+}
+function bindAuthContainer(el,inId,btnId,lockId){
+  el.addEventListener("click",function(e){
+    if(e.target.id===btnId){var inp=$(inId);if(inp)unlockWithPass(inp.value)}
+    else if(e.target.id===lockId){lockAuth(false)}
+  });
+  el.addEventListener("keydown",function(e){
+    if(e.key==="Enter"&&e.target.id===inId){e.preventDefault();unlockWithPass(e.target.value)}
+  });
+}
+bindAuthContainer($("offAuth"),"offPass","offUnlock","offLock");
+bindAuthContainer($("sumAuth"),"sumPass","sumUnlock","sumLock");
+
+/* Geolocation & Privacy-Masked Photo Watermark */
+var geoCache=null,pendingImg=null,pendingGeoMeta=null,pendingRawGeo=null;
 function getGeo(cb){
   if(geoCache&&(Date.now()-geoCache.ts)<120000){cb(geoCache);return}
   if(!navigator.geolocation){cb(null);return}
@@ -492,15 +647,15 @@ function getGeo(cb){
   }catch(e){if(!done){done=true;clearTimeout(timer);cb(null)}}
 }
 function fmtCoords(g){
-  if(!g||typeof g.lat!=="number")return tr("gpsVer");
-  return Math.abs(g.lat).toFixed(4)+"°"+(g.lat>=0?"N":"S")+", "+Math.abs(g.lng).toFixed(4)+"°"+(g.lng>=0?"E":"W");
+  if(!g||typeof g.lat!=="number")return "";
+  return Math.abs(g.lat).toFixed(5)+"°"+(g.lat>=0?"N":"S")+", "+Math.abs(g.lng).toFixed(5)+"°"+(g.lng>=0?"E":"W");
 }
 function fitCanvasText(ctx,text,maxW){
   if(ctx.measureText(text).width<=maxW)return text;
   while(text.length>4&&ctx.measureText(text+"…").width>maxW)text=text.slice(0,-1);
   return text+"…";
 }
-function stampPhoto(file,kind,cb){
+function stampPhoto(file,kind,pubLabel,cb){
   if(!file||!file.type||file.type.indexOf("image/")!==0){toast(tr("badImg"));return}
   if(!geoCache)toast(tr("stamping"));
   var url=URL.createObjectURL(file),im=new Image(),imgReady=false,geoDone=false,geoRes=null;
@@ -528,22 +683,21 @@ function stampPhoto(file,kind,cb){
     var now=new Date();
     var dt=now.toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
     var auditId="WP-"+((now.getTime()>>>0).toString(16).slice(-4).toUpperCase());
-    var wn=wardName()||tr("auditTag");
+    var areaTxt=(pubLabel||"").trim()||wardName()||tr("auditTag");
     var tag=kind==="after"?tr("afterLbl"):tr("beforeLbl");
-    var gpsStr=fmtCoords(geoRes);
+    var gpsMask=tr("gpsEncBar");
 
     ctx.textBaseline="middle";
     ctx.fillStyle="#ffffff";
     ctx.font="700 "+f1+"px system-ui, -apple-system, sans-serif";
-    var l1=fitCanvasText(ctx,"📍 "+wn+"  •  "+tag,w-20);
-    ctx.fillText(l1,10,h-barH+Math.round(barH*0.33));
+    ctx.fillText(fitCanvasText(ctx,"📍 "+areaTxt+"  •  "+tag,w-20),10,h-barH+Math.round(barH*0.33));
 
     ctx.fillStyle="#dbe3df";
     ctx.font="600 "+f2+"px ui-monospace, SFMono-Regular, Menlo, monospace";
-    var l2=fitCanvasText(ctx,"🛰 "+gpsStr+"  |  "+dt+"  |  "+auditId,w-20);
-    ctx.fillText(l2,10,h-barH+Math.round(barH*0.72));
+    ctx.fillText(fitCanvasText(ctx,"🔒 "+gpsMask+"  |  "+dt+"  |  "+auditId,w-20),10,h-barH+Math.round(barH*0.72));
 
-    cb(cv.toDataURL("image/jpeg",0.66),{gps:gpsStr,at:dt,id:auditId,ward:wn});
+    var rawGeo=geoRes?{lat:geoRes.lat,lng:geoRes.lng,acc:geoRes.acc}:null;
+    cb(cv.toDataURL("image/jpeg",0.66),{area:areaTxt,at:dt,id:auditId},rawGeo);
   }
   im.onload=function(){imgReady=true;renderStamp()};
   im.onerror=function(){URL.revokeObjectURL(url);toast(tr("badImg"))};
@@ -560,9 +714,11 @@ function renderPreview(){
 $("photoIn").addEventListener("change",function(e){
   var f=e.target.files&&e.target.files[0];
   if(!f)return;
-  stampPhoto(f,"before",function(d,meta){pendingImg=d;pendingGeo=meta;renderPreview();toast(tr("photoAdded"))});
+  stampPhoto(f,"before",$("locPub").value.trim(),function(d,meta,rawGeo){
+    pendingImg=d;pendingGeoMeta=meta;pendingRawGeo=rawGeo;renderPreview();toast(tr("photoAdded"));
+  });
 });
-$("photoDel").onclick=function(){pendingImg=null;pendingGeo=null;$("photoIn").value="";renderPreview()};
+$("photoDel").onclick=function(){pendingImg=null;pendingGeoMeta=null;pendingRawGeo=null;$("photoIn").value="";renderPreview()};
 
 /* Lightbox with focus management */
 var lbCaller=null;
@@ -614,7 +770,10 @@ function applyLang(){
   $("cat").innerHTML=CATS.map(function(c){return '<option value="'+esc(c.k)+'">'+esc(hi?c.hi:c.k)+'</option>'}).join("");
   if(prevCat)$("cat").value=prevCat;
   $("cat").setAttribute("aria-label",tr("catAria"));
-  $("loc").placeholder=tr("phLoc");
+  $("locPubLbl").textContent=tr("locPubLbl");
+  $("locPub").placeholder=tr("phLocPub");
+  $("locPrivLbl").textContent=tr("locPrivLbl");
+  $("locPriv").placeholder=tr("phLocPriv");
   $("txt").placeholder=tr("phTxt");
   $("photoDel").setAttribute("aria-label",tr("remPhoto"));
   $("postBtn").textContent=tr("postBtn");
@@ -626,7 +785,7 @@ function applyLang(){
   $("sumHdr").textContent=tr("sumHdr");
   $("t1Lbl").textContent=tr("tabFeed");
   $("t2Lbl").textContent=tr("tabSrv");
-  renderWard();renderChamp();renderPreview();renderFeed();renderSurvey();renderSummary(false);
+  renderWard();renderChamp();renderPreview();renderAuthPanels();renderFeed();renderSurvey();renderSummary(false);
 }
 $("langEn").onclick=function(){if(S.lang!=="en"){S.lang="en";save();applyLang()}};
 $("langHi").onclick=function(){if(S.lang!=="hi"){S.lang="hi";save();applyLang()}};
@@ -644,8 +803,8 @@ function saveWard(){
 $("wardSave").onclick=saveWard;
 ["wNo","wArea"].forEach(function(id){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();saveWard()}})});
 
-/* Feed & Filter */
-var filterSt="all",armDel=null;
+/* Feed, Filters & Post Edit/Delete */
+var filterSt="all",armDel=null,editId=null,editDraft=null;
 function waLink(p){
   var wn=wardName()||tr("waOur");
   var m=L()==="hi"
@@ -676,6 +835,25 @@ $("fbar").addEventListener("click",function(e){
   filterSt=b.dataset.f==="all"?"all":+b.dataset.f;
   renderFeed();
 });
+
+function renderEditCard(p){
+  var hi=L()==="hi",d=editDraft;
+  var dec=authPass&&decMap[p.id]?decMap[p.id]:null;
+  var privPh=dec?"":(p.encLoc?tr("keepPrivHint"):tr("phLocPriv"));
+  return '<article class="card edit-box flash" data-edit-id="'+p.id+'">'+
+    '<p class="q" style="margin-bottom:8px">'+esc(tr("editBtn"))+'</p>'+
+    '<select class="ed-cat" aria-label="'+esc(tr("catAria"))+'">'+CATS.map(function(c){return '<option value="'+esc(c.k)+'"'+(c.k===d.c?' selected':'')+'>'+esc(hi?c.hi:c.k)+'</option>'}).join("")+'</select>'+
+    '<label class="fld-lbl">'+esc(tr("locPubLbl"))+'</label>'+
+    '<input type="text" class="ed-pub" maxlength="80" value="'+esc(d.loc)+'" placeholder="'+esc(tr("phLocPub"))+'">'+
+    '<label class="fld-lbl sec">'+esc(tr("locPrivLbl"))+'</label>'+
+    '<input type="text" class="ed-priv" maxlength="100" value="'+esc(d.priv)+'" placeholder="'+esc(privPh)+'">'+
+    '<textarea class="ed-txt" maxlength="220" placeholder="'+esc(tr("phTxt"))+'">'+esc(d.t)+'</textarea>'+
+    '<div class="comp-row"><label class="photo-pick">📷 '+esc(d.img?tr("chgPhoto"):tr("addPhoto"))+'<input type="file" class="ed-file" data-id="'+p.id+'" accept="image/*" hidden></label></div>'+
+    (d.img?'<div class="photo-prev"><img src="'+d.img+'" alt="'+esc(tr("before"))+'"><span class="pbadge">'+esc(tr("before"))+'</span><button type="button" class="pdel ed-rem-img" aria-label="'+esc(tr("remPhoto"))+'">✕</button></div>':'')+
+    '<div class="edit-acts"><button type="button" class="btn ed-save" data-id="'+p.id+'">'+esc(tr("saveEdit"))+'</button><button type="button" class="btn ghost ed-cancel">'+esc(tr("cancelEdit"))+'</button></div>'+
+  '</article>';
+}
+
 function renderFeed(flashId){
   renderFilters();
   var off=$("off").checked,stn=tr("stn");
@@ -685,31 +863,53 @@ function renderFeed(flashId){
   if(!sorted.length){$("list").innerHTML='<div class="card empty"><b>'+esc(tr("noMatch"))+'</b></div>';return}
   var topOpenId=allSorted[0]&&allSorted[0].st!==2?allSorted[0].id:null;
   $("list").innerHTML=sorted.map(function(p){
-    var first=p.id===topOpenId;
-    var sla=slaInfo(p),pi=priorityIndex(p);
+    if(editId===p.id&&editDraft)return renderEditCard(p);
+    var first=p.id===topOpenId,sla=slaInfo(p),pi=priorityIndex(p);
+    var dec=authPass&&decMap[p.id]?decMap[p.id]:null;
+    var hasEnc=!!(p.encLoc||p.encGps||p.encAfter);
+
+    var privHtml="";
+    if(dec&&(dec.loc&&dec.loc.landmark||dec.gps||dec.afterGps)){
+      var g=dec.gps,gpsTxt=g?fmtCoords(g):tr("unlkNoGps");
+      var mapHref=g?"https://maps.google.com/?q="+g.lat+","+g.lng:"";
+      privHtml='<div class="unlk-box">';
+      if(dec.loc&&dec.loc.landmark)privHtml+='<div><b>'+esc(tr("unlkLandmark"))+':</b> '+esc(dec.loc.landmark)+'</div>';
+      privHtml+='<div><b>'+esc(tr("unlkGps"))+':</b> '+esc(gpsTxt)+(mapHref?' · <a class="map-a" target="_blank" rel="noopener" href="'+mapHref+'">'+esc(tr("openMap"))+'</a>':'')+'</div>';
+      if(dec.afterGps){
+        var ag=dec.afterGps,agMap="https://maps.google.com/?q="+ag.lat+","+ag.lng;
+        privHtml+='<div><b>'+esc(tr("after"))+' GPS:</b> '+esc(fmtCoords(ag))+' · <a class="map-a" target="_blank" rel="noopener" href="'+agMap+'">'+esc(tr("openMap"))+'</a></div>';
+      }
+      privHtml+='</div>';
+    }else if(hasEnc){
+      privHtml='<div class="lock-pill">'+esc(tr("lockBadge"))+'</div>';
+    }
+
     var imgsHtml="";
     if(p.img||p.imgAfter){
       imgsHtml='<div class="pimgs'+(p.img&&p.imgAfter?' dual':'')+'">';
       if(p.img){
-        var capB=p.geo?"📍 "+p.geo.ward+" · 🛰 "+p.geo.gps+" · "+p.geo.at+" · "+p.geo.id:"";
+        var capB=p.geo?"📍 "+p.geo.area+" · 🔒 "+tr("gpsEncBar")+" · "+p.geo.at+" · "+p.geo.id:"";
+        if(dec&&dec.gps)capB+=" | 🛰 "+fmtCoords(dec.gps);
         imgsHtml+='<div class="pimg-box"><img class="pimg" tabindex="0" src="'+p.img+'" data-cap="'+esc(capB)+'" alt="'+esc(tr("before"))+'"><span class="pbadge">'+esc(tr("before"))+'</span></div>';
       }
       if(p.imgAfter){
-        var capA=p.geoAfter?"📍 "+p.geoAfter.ward+" · 🛰 "+p.geoAfter.gps+" · "+p.geoAfter.at+" · "+p.geoAfter.id:"";
+        var capA=p.geoAfter?"📍 "+p.geoAfter.area+" · 🔒 "+tr("gpsEncBar")+" · "+p.geoAfter.at+" · "+p.geoAfter.id:"";
+        if(dec&&dec.afterGps)capA+=" | 🛰 "+fmtCoords(dec.afterGps);
         imgsHtml+='<div class="pimg-box"><img class="pimg" tabindex="0" src="'+p.imgAfter+'" data-cap="'+esc(capA)+'" alt="'+esc(tr("after"))+'"><span class="pbadge ok">'+esc(tr("after"))+'</span></div>';
       }
       imgsHtml+='</div>';
       if(p.img&&p.imgAfter)imgsHtml+='<span class="proof-pill">✓ '+esc(tr("proof"))+'</span><br>';
     }
+
     var offHtml="";
     if(off){
-      var armed=armDel===p.id;
       offHtml='<div class="off-ctrl"><div class="off-row"><select class="stsel" data-id="'+p.id+'" aria-label="'+esc(tr("statusAria"))+'">'+stn.map(function(s,k){return '<option value="'+k+'"'+(k===p.st?' selected':'')+'>'+esc(s)+'</option>'}).join("")+'</select>'+
       '<label class="after-pick'+(p.st===2&&!p.imgAfter?' need':'')+'">📷 '+esc(p.imgAfter?tr("chgAfter"):tr("attachAfter"))+'<input type="file" class="after-in" data-id="'+p.id+'" accept="image/*" hidden></label>'+
       (p.imgAfter?'<button type="button" class="link rem-after" data-id="'+p.id+'" style="font-size:13px;color:var(--red)">'+esc(tr("remAfter"))+'</button>':'')+
-      '<button type="button" class="del-btn'+(armed?' arm':'')+'" data-del="'+p.id+'">'+esc(armed?tr("delArm"):tr("delBtn"))+'</button>'+
       '</div></div>';
     }
+
+    var armed=armDel===p.id;
     return '<article class="card post'+(first?' top':'')+(sla.breach?' breach-card':'')+(p.st===2?' done':'')+(p.id===flashId?' flash':'')+'">'+
     '<button class="vote" data-id="'+p.id+'" aria-pressed="'+!!S.voted[p.id]+'" aria-label="'+esc(tr("voteAria").replace("{n}",p.v))+'"><small>▲</small>'+p.v+'</button>'+
     '<div><span class="tag">'+(first?esc(tr("urgent")):'')+esc(catLabel(p.c))+'</span><span class="st s'+p.st+'">'+esc(stn[p.st])+'</span>'+
@@ -717,10 +917,17 @@ function renderFeed(flashId){
     '<p>'+esc(p.t)+'</p>'+
     imgsHtml+
     '<div class="meta">'+(p.loc?'📍 '+esc(p.loc)+' · ':'')+new Date(p.at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+'</div>'+
-    '<a class="wa" target="_blank" rel="noopener" href="'+waLink(p)+'">'+esc(tr("shareWa"))+'</a>'+
+    privHtml+
+    '<div class="post-acts">'+
+      '<a class="wa" target="_blank" rel="noopener" href="'+waLink(p)+'">'+esc(tr("shareWa"))+'</a>'+
+      '<button type="button" class="btn-xs ed" data-edit="'+p.id+'">'+esc(tr("editBtn"))+'</button>'+
+      '<button type="button" class="btn-xs del'+(armed?' arm':'')+'" data-del="'+p.id+'">'+esc(armed?tr("delArm"):tr("delBtn"))+'</button>'+
+    '</div>'+
     offHtml+
-    '</div></article>'}).join("");
+    '</div></article>';
+  }).join("");
 }
+
 setInterval(function(){
   if($("feed").hidden||!S.posts.length)return;
   S.posts.forEach(function(p){
@@ -732,26 +939,88 @@ setInterval(function(){
   });
 },30000);
 
-$("list").addEventListener("click",function(e){
+function syncEditDraftFromDom(){
+  var box=$("list").querySelector(".edit-box");
+  if(!box||!editDraft)return;
+  editDraft.c=box.querySelector(".ed-cat").value;
+  editDraft.loc=box.querySelector(".ed-pub").value;
+  editDraft.priv=box.querySelector(".ed-priv").value;
+  editDraft.t=box.querySelector(".ed-txt").value;
+}
+
+$("list").addEventListener("click",async function(e){
   var im=e.target.closest(".pimg");if(im){openLb(im.src,im.alt,im.dataset.cap,im);return}
   var rm=e.target.closest(".rem-after");
-  if(rm){var rp=find(+rm.dataset.id);if(rp){delete rp.imgAfter;delete rp.geoAfter;save();renderFeed(rp.id);renderSummary(false)}return}
-  var dl=e.target.closest(".del-btn");
+  if(rm){var rp=find(+rm.dataset.id);if(rp){delete rp.imgAfter;delete rp.geoAfter;delete rp.encAfter;if(decMap[rp.id])delete decMap[rp.id].afterGps;save();renderFeed(rp.id);renderSummary(false)}return}
+
+  var ed=e.target.closest("[data-edit]");
+  if(ed){
+    var eid=+ed.dataset.edit,ep=find(eid);if(!ep)return;
+    var dec=authPass&&decMap[eid]?decMap[eid]:null;
+    editId=eid;
+    editDraft={c:ep.c,loc:ep.loc||"",priv:(dec&&dec.loc&&dec.loc.landmark)?dec.loc.landmark:"",t:ep.t,img:ep.img||null,geo:ep.geo||null,rawGeo:null,photoChanged:false,photoRemoved:false};
+    armDel=null;renderFeed();return;
+  }
+  if(e.target.closest(".ed-cancel")){editId=null;editDraft=null;renderFeed();return}
+  if(e.target.closest(".ed-rem-img")){syncEditDraftFromDom();editDraft.img=null;editDraft.geo=null;editDraft.rawGeo=null;editDraft.photoChanged=false;editDraft.photoRemoved=true;renderFeed();return}
+
+  var sv=e.target.closest(".ed-save");
+  if(sv){
+    syncEditDraftFromDom();
+    var sid=+sv.dataset.id,sp=find(sid);if(!sp)return;
+    var txt=editDraft.t.trim();
+    if(txt.length<8){toast(tr("errTxt"));return}
+    sp.c=editDraft.c;sp.loc=editDraft.loc.trim();sp.t=txt;
+    var privVal=editDraft.priv.trim();
+    if(privVal){
+      var sealedLoc=await sealData({landmark:privVal});
+      if(sealedLoc)sp.encLoc=sealedLoc;
+    }else if(authPass&&decMap[sid]&&decMap[sid].loc){
+      delete sp.encLoc;
+    }
+    if(editDraft.photoChanged){
+      sp.img=editDraft.img;sp.geo=editDraft.geo;
+      if(editDraft.rawGeo){
+        var sealedGps=await sealData(editDraft.rawGeo);
+        if(sealedGps)sp.encGps=sealedGps;
+      }
+    }else if(editDraft.photoRemoved){
+      delete sp.img;delete sp.geo;
+    }
+    if(authPass)await decryptAllForPost(sp,authPass);
+    if(save()){editId=null;editDraft=null;renderFeed(sid);renderSummary(false);toast(tr("editUpdated"))}
+    return;
+  }
+
+  var dl=e.target.closest("[data-del]");
   if(dl){
     var did=+dl.dataset.del;
     if(armDel!==did){armDel=did;renderFeed();return}
     S.posts=S.posts.filter(function(x){return x.id!==did});
-    delete S.voted[did];armDel=null;save();renderFeed();renderChamp();renderSummary(false);toast(tr("deleted"));return;
+    delete S.voted[did];delete decMap[did];armDel=null;if(editId===did){editId=null;editDraft=null}
+    save();renderFeed();renderChamp();renderSummary(false);toast(tr("deleted"));return;
   }
+
   var b=e.target.closest(".vote");if(!b)return;
   var id=+b.dataset.id,p=find(id);
   if(S.voted[id]){delete S.voted[id];p.v--}else{S.voted[id]=1;p.v++}
   save();renderFeed(id);renderChamp();
 });
+
 $("list").addEventListener("keydown",function(e){
   if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("pimg")){e.preventDefault();openLb(e.target.src,e.target.alt,e.target.dataset.cap,e.target)}
 });
+
 $("list").addEventListener("change",function(e){
+  var ef=e.target.closest(".ed-file");
+  if(ef&&ef.files&&ef.files[0]){
+    syncEditDraftFromDom();
+    stampPhoto(ef.files[0],"before",editDraft.loc,function(d,meta,rawGeo){
+      editDraft.img=d;editDraft.geo=meta;editDraft.rawGeo=rawGeo;editDraft.photoChanged=true;editDraft.photoRemoved=false;
+      renderFeed();toast(tr("photoAdded"));
+    });
+    return;
+  }
   var s=e.target.closest(".stsel");
   if(s){
     var sp=find(+s.dataset.id);
@@ -762,26 +1031,49 @@ $("list").addEventListener("change",function(e){
   var af=e.target.closest(".after-in");
   if(af&&af.files&&af.files[0]){
     var id=+af.dataset.id,p=find(id);
-    stampPhoto(af.files[0],"after",function(d,meta){
+    stampPhoto(af.files[0],"after",p.loc,async function(d,meta,rawGeo){
       p.imgAfter=d;p.geoAfter=meta;
+      if(rawGeo){var encA=await sealData(rawGeo);if(encA)p.encAfter=encA}
       if(p.st!==2){p.st=2;p.resAt=Date.now()}
+      if(authPass)await decryptAllForPost(p,authPass);
       if(save()){renderFeed(id);renderSummary(false);toast(tr("photoAdded"))}
     });
   }
 });
-$("off").onchange=function(){armDel=null;renderFeed()};
-$("postBtn").onclick=function(){
-  var t=$("txt").value.trim();
+
+$("off").onchange=function(){armDel=null;renderAuthPanels();renderFeed()};
+
+$("postBtn").onclick=async function(){
+  var t=$("txt").value.trim(),pub=$("locPub").value.trim(),priv=$("locPriv").value.trim();
   if(t.length<8){toast(tr("errTxt"));return}
-  var p={id:S.nid++,c:$("cat").value,loc:$("loc").value.trim(),t:t,v:1,at:Date.now(),st:0};
-  if(pendingImg){p.img=pendingImg;if(pendingGeo)p.geo=pendingGeo}
-  S.posts.push(p);S.voted[p.id]=1;
-  if(save()){
-    filterSt="all";
-    $("txt").value="";$("loc").value="";pendingImg=null;pendingGeo=null;$("photoIn").value="";renderPreview();
-    renderFeed(p.id);renderChamp();toast(tr("posted"));
-  }else{
-    S.posts.pop();delete S.voted[p.id];
+  $("postBtn").disabled=true;
+  try{
+    var rawGps=pendingRawGeo;
+    if(!rawGps){
+      rawGps=await new Promise(function(res){getGeo(function(g){res(g?{lat:g.lat,lng:g.lng,acc:g.acc}:null)})});
+    }
+    var p={id:S.nid++,c:$("cat").value,loc:pub,t:t,v:1,at:Date.now(),st:0};
+    if(priv){
+      var eLoc=await sealData({landmark:priv});
+      if(eLoc)p.encLoc=eLoc;
+    }
+    if(rawGps){
+      var eGps=await sealData(rawGps);
+      if(eGps)p.encGps=eGps;
+    }
+    if(pendingImg){p.img=pendingImg;if(pendingGeoMeta)p.geo=pendingGeoMeta}
+    S.posts.push(p);S.voted[p.id]=1;
+    if(authPass)await decryptAllForPost(p,authPass);
+    if(save()){
+      filterSt="all";
+      $("txt").value="";$("locPub").value="";$("locPriv").value="";
+      pendingImg=null;pendingGeoMeta=null;pendingRawGeo=null;$("photoIn").value="";renderPreview();
+      renderFeed(p.id);renderChamp();toast(tr("posted"));
+    }else{
+      S.posts.pop();delete S.voted[p.id];
+    }
+  }finally{
+    $("postBtn").disabled=false;
   }
 };
 
@@ -838,7 +1130,7 @@ function analyze(){
     var a=A[CT[p.c]||"bins"];a.posts++;
     if(p.st!==2){
       a.open++;a.votes+=p.v;
-      var pi=priorityIndex(p);a.pi+=pi;
+      a.pi+=priorityIndex(p);
       if((Date.now()-p.at)/3600000>=48)a.breaches++;
     }
   });
@@ -882,29 +1174,42 @@ function analyze(){
 var lastBrief="";
 function brief(a){
   var l=L(),d=new Date().toLocaleDateString(l==="hi"?"hi-IN":"en-IN",{day:"numeric",month:"long",year:"numeric"});
+  var topOpen=sortByPriority(S.posts).filter(function(p){return p.st!==2}).slice(0,5);
   if(l==="hi"){
     var H=["आधिकारिक वार्ड ब्रीफ़ — WardPulse","सेवा में: माननीय पार्षद / वार्ड अधिकारी","वार्ड / क्षेत्र: "+(wardName()||"निर्दिष्ट नहीं"),"दिनांक: "+d,"",
-    "1. सारांश","वार्ड तात्कालिकता स्कोर: "+a.score+"/100 ("+a.band+")","दर्ज शिकायतें: "+a.P.length+" ("+a.res+" हल, "+a.open.length+" खुली, "+a.breaches+" SLA उल्लंघन >48 घंटे)","फ़ोटो प्रमाण: "+a.photos+" GPS-स्टैम्प फ़ोटो ("+a.verified+" पहले/बाद सत्यापित)","प्राप्त सर्वे जवाब: "+a.R.length,"",
+    "1. सारांश","वार्ड तात्कालिकता स्कोर: "+a.score+"/100 ("+a.band+")","दर्ज शिकायतें: "+a.P.length+" ("+a.res+" हल, "+a.open.length+" खुली, "+a.breaches+" SLA उल्लंघन >48 घंटे)","फ़ोटो प्रमाण: "+a.photos+" सुरक्षित-स्टैम्प फ़ोटो ("+a.verified+" पहले/बाद सत्यापित)","प्राप्त सर्वे जवाब: "+a.R.length,"",
     "2. प्राथमिकता समाधान व संसाधन बँटवारा"];
     a.ranked.forEach(function(x,i){H.push((i+1)+". "+FIX[x.k].hi[0]+" — "+x.votes+" अपवोट, "+x.resp+" सर्वे, आवंटन "+x.pct+"%। अनुमानित बचत: "+inr(FIX[x.k].s)+"/वर्ष।")});
     H.push("","3. हॉटस्पॉट और मूल कारण");
-    if(a.locL.length)a.locL.forEach(function(loc){H.push("- "+loc.n+": "+loc.c+" शिकायतें, "+loc.v+" अपवोट")});else H.push("- अभी कोई स्थान दर्ज नहीं है।");
-    if(a.srvSignals.length)H.push("- सर्वे से मिले मुख्य कारण: "+a.srvSignals.map(function(x){return x.w+" ("+x.c+")"}).join(", "));
-    if(a.wordL.length)H.push("- प्रमुख लक्षण: "+a.wordL.map(function(x){return x.w+" ("+x.c+")"}).join(", "));
-    H.push("","4. नगर पालिका ROI और लागत-बचत","डिजिटल माध्यम से "+a.N+" इनपुट लेने पर "+inr(a.saveRs)+" और "+a.saveHr.toFixed(1)+" कार्य-घंटों की बचत हुई। 1,000 घरों पर: "+inr(a.proj)+" और "+Math.round(a.projHr)+" घंटे।",
-    "","WardPulse द्वारा तैयार — Built by Rydham Rathore।");
+    if(a.locL.length)a.locL.forEach(function(loc){H.push("- "+loc.n+": "+loc.c+" शिकायतें, "+loc.v+" अपवोट")});else H.push("- अभी कोई सार्वजनिक स्थान दर्ज नहीं है।");
+    if(authPass&&topOpen.length){
+      H.push("","4. डिक्रिप्टेड सटीक स्थान व GPS (अधिकृत अधिकारी)");
+      topOpen.forEach(function(p){
+        var dec=decMap[p.id];
+        var lm=dec&&dec.loc&&dec.loc.landmark?dec.loc.landmark:"-";
+        var gp=dec&&dec.gps?fmtCoords(dec.gps)+" (https://maps.google.com/?q="+dec.gps.lat+","+dec.gps.lng+")":"GPS उपलब्ध नहीं";
+        H.push("- ["+catLabel(p.c)+"] "+(p.loc||"-")+" | लैंडमार्क: "+lm+" | "+gp);
+      });
+    }
+    H.push("","नगर पालिका ROI: "+a.N+" डिजिटल इनपुट से "+inr(a.saveRs)+" व "+a.saveHr.toFixed(1)+" घंटे की बचत। 1,000 घरों पर: "+inr(a.proj)+"।","","WardPulse द्वारा तैयार — Built by Rydham Rathore।");
     return H.join("\n");
   }
   var Lns=["OFFICIAL WARD BRIEF — WardPulse","To: The Ward Councillor / Ward Officer","Ward / Area: "+(wardName()||"Not specified"),"Date: "+d,"",
-  "1. EXECUTIVE OVERVIEW","Ward Urgency Score: "+a.score+"/100 ("+a.band+")","Citizen Reports: "+a.P.length+" ("+a.res+" resolved, "+a.open.length+" open, "+a.breaches+" SLA breached >48h)","Forensic Proof: "+a.photos+" GPS-stamped photos ("+a.verified+" Before/After verified)","Survey Replies: "+a.R.length,"",
+  "1. EXECUTIVE OVERVIEW","Ward Urgency Score: "+a.score+"/100 ("+a.band+")","Citizen Reports: "+a.P.length+" ("+a.res+" resolved, "+a.open.length+" open, "+a.breaches+" SLA breached >48h)","Forensic Proof: "+a.photos+" privacy-stamped photos ("+a.verified+" Before/After verified)","Survey Replies: "+a.R.length,"",
   "2. PRIORITY FIXES & RESOURCE ALLOCATION"];
   a.ranked.forEach(function(x,i){Lns.push((i+1)+". "+FIX[x.k].en[0]+" — "+x.votes+" upvotes, "+x.resp+" survey, recommended allocation "+x.pct+"%. Est. saving: "+inr(FIX[x.k].s)+"/yr.")});
   Lns.push("","3. HOTSPOTS & ROOT-CAUSE CLUSTERS");
-  if(a.locL.length)a.locL.forEach(function(loc){Lns.push("- "+loc.n+": "+loc.c+" report"+(loc.c>1?"s":"")+", "+loc.v+" upvotes")});else Lns.push("- No locations recorded yet.");
-  if(a.srvSignals.length)Lns.push("- Survey root-cause signals: "+a.srvSignals.map(function(x){return x.w+" ("+x.c+")"}).join(", "));
-  if(a.wordL.length)Lns.push("- Recurring symptoms: "+a.wordL.map(function(x){return x.w+" ("+x.c+")"}).join(", "));
-  Lns.push("","4. MUNICIPAL ROI & SURVEY COST SAVED","Digital capture of "+a.N+" inputs saves "+inr(a.saveRs)+" and "+a.saveHr.toFixed(1)+" staff hours vs door-to-door surveys. At 1,000 households: "+inr(a.proj)+" and "+Math.round(a.projHr)+" hours.",
-  "","Prepared with WardPulse — Built by Rydham Rathore.");
+  if(a.locL.length)a.locL.forEach(function(loc){Lns.push("- "+loc.n+": "+loc.c+" report"+(loc.c>1?"s":"")+", "+loc.v+" upvotes")});else Lns.push("- No public areas recorded yet.");
+  if(authPass&&topOpen.length){
+    Lns.push("","4. DECRYPTED PINPOINT LANDMARKS & GPS (AUTHORIZED ACCESS)");
+    topOpen.forEach(function(p){
+      var dec=decMap[p.id];
+      var lm=dec&&dec.loc&&dec.loc.landmark?dec.loc.landmark:"-";
+      var gp=dec&&dec.gps?fmtCoords(dec.gps)+" (https://maps.google.com/?q="+dec.gps.lat+","+dec.gps.lng+")":"No GPS";
+      Lns.push("- ["+catLabel(p.c)+"] "+(p.loc||"-")+" | Landmark: "+lm+" | "+gp);
+    });
+  }
+  Lns.push("","MUNICIPAL ROI: "+a.N+" digital inputs save "+inr(a.saveRs)+" & "+a.saveHr.toFixed(1)+" staff hrs vs door-to-door surveys. At 1,000 households: "+inr(a.proj)+".","","Prepared with WardPulse — Built by Rydham Rathore.");
   return Lns.join("\n");
 }
 
@@ -914,8 +1219,10 @@ function buildDossier(a){
   var wn=wardName()||(hi?"निर्दिष्ट नहीं":"Not Specified");
   var resRate=a.P.length?Math.round(a.res/a.P.length*100)+"%":"–";
   var topOpen=sortByPriority(S.posts).filter(function(p){return p.st!==2}).slice(0,5);
-  var h='<div class="pd-hdr"><div><h1 class="pd-title">'+(hi?'आधिकारिक वार्ड गवर्नेंस डोज़ियर':'OFFICIAL WARD GOVERNANCE DOSSIER')+'</h1><div class="pd-sub">WardPulse Municipal Intelligence • Geo-Audited Civic Report</div></div>'+
+  var h='<div class="pd-hdr"><div><h1 class="pd-title">'+(hi?'आधिकारिक वार्ड गवर्नेंस डोज़ियर':'OFFICIAL WARD GOVERNANCE DOSSIER')+'</h1><div class="pd-sub">WardPulse Municipal Intelligence • AES-GCM Geo-Audited Report</div></div>'+
     '<div class="pd-meta"><b>'+(hi?'वार्ड: ':'Ward: ')+'</b>'+esc(wn)+'<br><b>'+(hi?'दिनांक: ':'Date: ')+'</b>'+esc(d)+' &nbsp;|&nbsp; <b>Ref:</b> '+ref+'</div></div>';
+
+  h+='<div class="pd-auth">'+(authPass?(hi?'🔓 अधिकृत अधिकारी क्लीयरेंस: सटीक स्थान व GPS डिक्रिप्टेड':'🔓 AUTHORIZED OFFICIAL CLEARANCE: EXACT LANDMARKS & PINPOINT GPS DECRYPTED'):(hi?'🔒 सार्वजनिक सारांश मोड: सटीक स्थान व GPS एन्क्रिप्टेड हैं':'🔒 PUBLIC SUMMARY MODE: PINPOINT LANDMARKS & GPS ENCRYPTED'))+'</div>';
 
   h+='<div class="pd-grid">'+
     '<div class="pd-kpi '+(a.score>=75?'crit':a.score>=50?'warn':'')+'"><b>'+a.score+'/100 ('+esc(a.band)+')</b><span>'+esc(tr("urgTitle"))+'</span></div>'+
@@ -933,18 +1240,25 @@ function buildDossier(a){
 
   h+='<div class="pd-sec"><div class="pd-two"><div class="pd-box"><h3 style="margin-bottom:4px">'+(hi?'2. हॉटस्पॉट और मूल कारण':'2. Hotspots & Root-Cause Clusters')+'</h3><ul>';
   if(a.locL.length)a.locL.forEach(function(loc){h+='<li><b>'+esc(loc.n)+'</b>: '+loc.c+' '+(hi?'शिकायतें':'reports')+' ('+loc.v+' '+esc(tr("votesWord"))+')</li>'});
-  else h+='<li>'+(hi?'कोई स्थान दर्ज नहीं':'No specific locations logged')+'</li>';
+  else h+='<li>'+(hi?'कोई सार्वजनिक क्षेत्र दर्ज नहीं':'No public areas logged')+'</li>';
   if(a.srvSignals.length)h+='<li><b>'+(hi?'सर्वे संकेत':'Survey Signals')+':</b> '+esc(a.srvSignals.map(function(x){return x.w}).join(", "))+'</li>';
   if(a.wordL.length)h+='<li><b>'+(hi?'प्रमुख लक्षण':'Key Terms')+':</b> '+esc(a.wordL.map(function(x){return x.w}).join(", "))+'</li>';
   h+='</ul></div><div class="pd-box"><h3 style="margin-bottom:4px">'+(hi?'3. शीर्ष लंबित मामले (Priority Index)':'3. Top Unresolved Issues (Priority Index)')+'</h3><ul>';
   if(topOpen.length)topOpen.forEach(function(p){
-    var sla=slaInfo(p);
-    h+='<li><b>['+esc(tr("piLbl"))+' '+priorityIndex(p)+'] '+esc(catLabel(p.c))+'</b>'+(p.loc?' @ '+esc(p.loc):'')+' — '+p.v+'▲'+(sla.breach?' <b style="color:#c4452a">(SLA &gt;48h)</b>':'')+'</li>';
+    var sla=slaInfo(p),dec=authPass&&decMap[p.id]?decMap[p.id]:null;
+    var extra="";
+    if(dec){
+      if(dec.loc&&dec.loc.landmark)extra+=' | '+esc(dec.loc.landmark);
+      if(dec.gps)extra+=' | <a href="https://maps.google.com/?q='+dec.gps.lat+','+dec.gps.lng+'">'+esc(fmtCoords(dec.gps))+'</a>';
+    }else if(p.encLoc||p.encGps){
+      extra=' | 🔒 '+(hi?'एन्क्रिप्टेड':'Encrypted');
+    }
+    h+='<li><b>['+esc(tr("piLbl"))+' '+priorityIndex(p)+'] '+esc(catLabel(p.c))+'</b>'+(p.loc?' @ '+esc(p.loc):'')+extra+' — '+p.v+'▲'+(sla.breach?' <b style="color:#c4452a">(SLA &gt;48h)</b>':'')+'</li>';
   });
   else h+='<li>'+(hi?'कोई लंबित मामला नहीं':'No open issues pending')+'</li>';
   h+='</ul></div></div></div>';
 
-  h+='<div class="pd-roi"><div><b>'+(hi?'नगर पालिका ROI और ऑडिट प्रमाण: ':'Municipal ROI & Forensic Proof: ')+'</b>'+a.photos+' '+(hi?'GPS-स्टैम्प फ़ोटो':'GPS-stamped photos')+' ('+a.verified+' '+(hi?'सत्यापित समाधान':'verified Before/After')+') • '+a.saveHr.toFixed(1)+' '+(hi?'कर्मचारी घंटे बचे':'staff hrs saved')+'</div><div><b>'+(hi?'1,000 घरों का अनुमान: ':'At 1,000 Households: ')+'</b>'+inr(a.proj)+' / '+Math.round(a.projHr)+' '+(hi?'घंटे':'hrs')+'</div></div>';
+  h+='<div class="pd-roi"><div><b>'+(hi?'नगर पालिका ROI और ऑडिट प्रमाण: ':'Municipal ROI & Forensic Proof: ')+'</b>'+a.photos+' '+(hi?'सुरक्षित-स्टैम्प फ़ोटो':'privacy-stamped photos')+' ('+a.verified+' '+(hi?'सत्यापित समाधान':'verified Before/After')+') • '+a.saveHr.toFixed(1)+' '+(hi?'कर्मचारी घंटे बचे':'staff hrs saved')+'</div><div><b>'+(hi?'1,000 घरों का अनुमान: ':'At 1,000 Households: ')+'</b>'+inr(a.proj)+' / '+Math.round(a.projHr)+' '+(hi?'घंटे':'hrs')+'</div></div>';
 
   h+='<div class="pd-sign"><div><div class="pd-line"></div>'+(hi?'वार्ड पार्षद / अध्यक्ष के हस्ताक्षर व मुहर':'Ward Councillor Signature & Stamp')+'</div><div><div class="pd-line"></div>'+(hi?'वार्ड अधिकारी / सफ़ाई निरीक्षक':'Ward Officer / Sanitation Inspector')+'</div></div>';
   h+='<div class="pd-foot">WardPulse — Built by Rydham Rathore • '+(hi?'नागरिक-सत्यापित डेटा पर आधारित रिपोर्ट':'Generated from citizen-verified civic intelligence')+'</div>';
@@ -954,6 +1268,7 @@ function buildDossier(a){
 function renderSummary(animate){
   var el=$("sum"),l=L();
   $("rep").hidden=true;
+  renderAuthBox($("sumAuth"),"sumPass","sumUnlock","sumLock");
   function draw(){
     var a=analyze();
     if(!a.N){lastBrief="";$("printDossier").innerHTML="";el.innerHTML='<div class="card empty"><b>'+esc(tr("noData"))+'</b><p class="meta">'+esc(tr("noDataSub"))+'</p></div>';return}
@@ -961,7 +1276,7 @@ function renderSummary(animate){
     var h='<div class="card"><div class="q">'+esc(tr("urgTitle"))+'</div><div class="score"><big>'+a.score+'</big><div class="gauge"><b>'+esc(a.band)+' '+esc(tr("urgWord"))+'</b><div class="bar"><i class="'+cls+'" style="width:'+a.score+'%"></i></div></div></div><div class="mute">'+esc(tr("urgNote"))+'</div></div>';
     h+='<div class="kpis"><div class="kpi"><b>'+a.P.length+'</b><span>'+esc(tr("kpiPosts"))+'</span></div><div class="kpi"><b>'+a.R.length+'</b><span>'+esc(tr("kpiReplies"))+'</span></div><div class="kpi'+(a.breaches?' red':'')+'"><b>'+a.breaches+'</b><span>'+esc(tr("kpiBreach"))+'</span></div></div>';
     h+='<div class="chips" style="margin:-4px 0 12px"><span class="chip">✓ '+esc(tr("resRate"))+': '+(a.P.length?Math.round(a.res/a.P.length*100)+'%':'–')+'</span>';
-    if(a.photos)h+='<span class="chip">🛰 '+a.photos+' '+esc(tr("photoEvidence"))+'</span>';
+    if(a.photos)h+='<span class="chip">🔒 '+a.photos+' '+esc(tr("photoEvidence"))+'</span>';
     if(a.verified)h+='<span class="chip" style="border-color:var(--green);color:var(--green)">✓ '+a.verified+' '+esc(tr("verifiedFixes"))+'</span>';
     h+='</div>';
 
@@ -991,7 +1306,7 @@ function renderSummary(animate){
     $("waBrief").href="https://wa.me/?text="+encodeURIComponent(lastBrief);
     buildDossier(a);
   }
-  if(animate){el.innerHTML='<div class="ai"><b class="dots">'+esc(tr("aiBusy"))+'</b></div>';setTimeout(draw,900)}else draw();
+  if(animate){el.innerHTML='<div class="ai"><b class="dots">'+esc(tr("aiBusy"))+'</b></div>';setTimeout(draw,800)}else draw();
 }
 $("sum").addEventListener("click",function(e){
   if(e.target.id==="prn"){

@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WardPulse</title>
+<meta name="claude:search" content="WardPulse is an institutional-grade civic governance and municipal intelligence platform for Indian wards. Residents set their ward and colony, post waste issues with forensic GPS-timestamped photo watermarks, track live SLA accountability timers and Priority Index rankings, toggle between English and Hindi, earn a Ward Champion civic badge, and take four adaptive survey tracks. An executive ROI and Resource Allocation AI engine scores ward urgency, clusters root causes and hotspots, estimates survey cost savings in INR, and generates a 1-page A4 Official Ward Dossier PDF. Green and marigold design.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5f2;--card:#fff;--ink:#15221e;--mute:#5d6f69;--line:#dbe3df;--green:#1d7a5a;--greenSoft:#dff0e8;--amber:#f0a202;--amberSoft:#fdf0cf;--red:#c4452a;--redSoft:#fde8e4;--blue:#2364aa;--onb:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);--head:'Bricolage Grotesque',system-ui,sans-serif;--body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1815;--card:#18251f;--ink:#e8f0ec;--mute:#93a79f;--line:#2a3b34;--green:#4fc79b;--greenSoft:#1b3a2f;--amber:#f5b73a;--amberSoft:#3a2f12;--red:#ee7a5f;--redSoft:#3d1d17;--blue:#6aa6e8;--onb:#0b1712}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1815;--card:#18251f;--ink:#e8f0ec;--mute:#93a79f;--line:#2a3b34;--green:#4fc79b;--greenSoft:#1b3a2f;--amber:#f5b73a;--amberSoft:#3a2f12;--red:#ee7a5f;--redSoft:#3d1d17;--blue:#6aa6e8;--onb:#0b1712}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:560px;margin:0 auto;padding:0 16px}
+header{padding:16px 0 10px}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font:800 28px/1 var(--head);margin:0;letter-spacing:-.5px}
+h1 span{color:var(--green)}
+h2{font:600 20px/1.2 var(--head);margin:20px 0 10px}
+.lang-sw{display:inline-flex;background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:3px;gap:2px;flex-shrink:0}
+.lang-sw button{border:0;background:none;color:var(--mute);font-size:13px;font-weight:700;padding:5px 11px;border-radius:99px;line-height:1.1;transition:background .15s,color .15s}
+.lang-sw button.active{background:var(--green);color:var(--onb)}
+.hdr-pills{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--greenSoft);color:var(--green);border:1.5px solid var(--green);border-radius:99px;padding:7px 14px;font-weight:700;font-size:14px;max-width:100%}
+.badge span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.champ{display:inline-flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:6px 12px;font-size:12.5px;font-weight:600;line-height:1.3;max-width:100%;font-variant-numeric:tabular-nums}
+.champ.gold{background:var(--amberSoft);border-color:var(--amber);color:#422c00;font-weight:700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .champ.gold{color:var(--amber)}}
+:root[data-theme="dark"] .champ.gold{color:var(--amber)}
+.champ b{font-weight:800}.champ .cmute{color:var(--mute);font-weight:600}
+.pill{display:inline-block;background:var(--greenSoft);color:var(--green);font-weight:700;font-size:12px;padding:3px 10px;border-radius:99px;font-variant-numeric:tabular-nums}
+.pill.am{background:var(--amber);color:#2a1d00}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+textarea,select,input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-bottom:8px}
+textarea{min-height:72px;resize:vertical}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--green);color:var(--onb);border:0;border-radius:12px;padding:12px 16px;font-weight:700;width:100%;margin-top:4px;display:block;text-align:center;text-decoration:none}
+.btn.ghost{background:none;color:var(--green);border:1.5px solid var(--green)}
+.btn.am{background:var(--amber);color:#2a1d00}
+.btn:disabled{opacity:.45}
+.link{background:none;border:0;color:var(--green);font-weight:700;padding:4px 0;text-decoration:underline}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.q{font-weight:700;margin:0 0 10px}
+.mute,.meta{color:var(--mute);font-size:13px}
+.adm{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.fbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.fbtn{border:1.5px solid var(--line);background:var(--card);color:var(--mute);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.fbtn.active{background:var(--greenSoft);border-color:var(--green);color:var(--green)}
+.comp-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.photo-pick,.after-pick{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--green);background:var(--greenSoft);border:1.5px dashed var(--green);border-radius:12px;padding:8px 12px;cursor:pointer}
+.after-pick{padding:6px 11px;font-size:13px}
+.after-pick.need{border-style:solid;background:var(--amberSoft);border-color:var(--amber);color:#422c00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .after-pick.need{color:var(--amber)}}
+:root[data-theme="dark"] .after-pick.need{color:var(--amber)}
+.photo-prev{position:relative;display:inline-block;margin:2px 0 8px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.photo-prev img{display:block;max-width:100%;max-height:150px;object-fit:cover}
+.pdel{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:99px;border:0;background:rgba(21,34,30,.85);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.pbadge{position:absolute;left:6px;top:6px;background:rgba(21,34,30,.84);color:#fff;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;pointer-events:none;letter-spacing:.2px}
+.pbadge.ok{background:var(--green);color:var(--onb)}
+.pimgs{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0 4px}
+.pimgs.dual{grid-template-columns:1fr 1fr}
+.pimg-box{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.pimg{display:block;width:100%;height:155px;object-fit:cover;cursor:zoom-in}
+.pimgs.dual .pimg{height:132px}
+.proof-pill{display:inline-block;font-size:11.5px;font-weight:700;color:var(--green);background:var(--greenSoft);border:1px solid var(--green);padding:2px 9px;border-radius:99px;margin-top:6px}
+.sla-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:5px 0 2px}
+.sla{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;font-variant-numeric:tabular-nums;background:var(--amberSoft);color:#5c3d00;border:1px solid var(--amber)}
+.sla.breach{background:var(--redSoft);color:var(--red);border-color:var(--red)}
+.sla.ok{background:var(--greenSoft);color:var(--green);border-color:var(--green)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sla:not(.breach):not(.ok){color:var(--amber)}}
+:root[data-theme="dark"] .sla:not(.breach):not(.ok){color:var(--amber)}
+.pi-pill{font-size:11.5px;font-weight:700;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 8px;font-variant-numeric:tabular-nums}
+.off-ctrl{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.off-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.del-btn{background:none;border:1px solid var(--red);color:var(--red);border-radius:10px;padding:5px 10px;font-size:12.5px;font-weight:700;margin-left:auto}
+.del-btn.arm{background:var(--red);color:#fff}
+.post{display:flex;gap:12px}
+.post>div:last-child{min-width:0;flex:1}
+.vote{flex:0 0 56px;align-self:flex-start;display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 0;font-weight:800;font-variant-numeric:tabular-nums}
+.vote small{font-size:18px;line-height:1}
+.vote[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#2a1d00}
+.post p{margin:6px 0 4px;overflow-wrap:anywhere}
+.tag{font-size:12.5px;font-weight:700;color:var(--red)}
+.st{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;margin-left:6px;background:var(--amberSoft)}
+.st.s2{background:var(--greenSoft);color:var(--green)}
+.post.top{border-color:var(--amber);box-shadow:0 0 0 2px var(--amberSoft)}
+.post.breach-card{border-color:var(--red)}
+.post.done{opacity:.78}
+.stsel{margin:0;padding:7px;font-size:14px;width:auto;min-width:128px;flex:1}
+.wa{display:inline-block;margin-top:8px;font-size:13.5px;font-weight:700;color:var(--green);text-decoration:none;border:1.5px solid var(--green);border-radius:99px;padding:5px 12px}
+.flash{animation:fl .5s}
+@keyframes fl{from{transform:translateY(8px);opacity:.3}to{transform:none;opacity:1}}
+.empty{text-align:center;padding:26px 16px}.empty p{margin:6px 0 0}
+.tracks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.trk{text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:14px 12px;display:flex;flex-direction:column;gap:4px}
+.trk span{font-size:26px}.trk b{font-size:14.5px;line-height:1.25}.trk small{color:var(--mute);font-size:12px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 12px}
+.opt[aria-pressed="true"]{border-color:var(--green);background:var(--greenSoft);font-weight:700}
+.fu{border-color:var(--amber);background:var(--amberSoft)}
+.score{display:flex;align-items:center;gap:14px}
+.score big{font:800 44px/1 var(--head);font-variant-numeric:tabular-nums}
+.gauge{flex:1}.gauge .bar{margin:6px 0 0}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:5px 0 12px}
+.bar i{display:block;height:100%;background:var(--green);border-radius:9px;transition:width .8s}
+.bar i.hot{background:var(--amber)}
+.bar i.crit{background:var(--red)}
+.alloc-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--line);margin:8px 0 10px}
+.alloc-seg{height:100%}
+.alloc-leg{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:12.5px}
+.alloc-item{display:flex;align-items:center;gap:6px}
+.alloc-dot{width:10px;height:10px;border-radius:99px;flex-shrink:0}
+.row{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.kpi b{display:block;font:800 22px/1.1 var(--head);font-variant-numeric:tabular-nums}.kpi span{font-size:12px;color:var(--mute)}
+.kpi.red b{color:var(--red)}
+.fix{border-left:4px solid var(--green);padding:2px 0 2px 12px;margin:0 0 14px}
+.fix b{display:block}.save{color:var(--green);font-weight:800;font-variant-numeric:tabular-nums}
+.ai{background:var(--amberSoft);border-radius:14px;padding:14px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px 11px;font-size:13px;font-weight:600}
+.dots::after{content:"";animation:d 1s steps(4) infinite}
+@keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:22px 16px 6px;border-top:1px solid var(--line);margin-top:28px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:20}
+nav button{flex:1;background:none;border:0;color:var(--mute);padding:6px 4px;font-size:12.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:12px}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected="true"]{color:var(--green)}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;font-weight:600;z-index:40;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
+.toast.on{opacity:1}
+.lb{position:fixed;inset:0;background:rgba(10,18,15,.9);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:10px}
+.lb img{max-width:100%;max-height:78vh;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.lb-cap{color:#e8f0ec;font-size:13px;text-align:center;max-width:480px;line-height:1.4}
+.lb button{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:38px;height:38px;border-radius:99px;border:0;background:#fff;color:#15221e;font-weight:800;font-size:18px}
+#printDossier{display:none}
+@media print{
+  @page{size:A4 portrait;margin:11mm 13mm}
+  html,body{background:#fff!important;color:#111!important;padding:0!important;margin:0!important;font:11px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body::before,main,nav,.toast,.lb{display:none!important}
+  #printDossier{display:block!important;color:#111}
+  .pd-hdr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid #1d7a5a;padding-bottom:8px;margin-bottom:10px}
+  .pd-title{font:800 18px/1.1 system-ui,sans-serif;color:#15221e;margin:0}
+  .pd-sub{font-size:10px;color:#4a5a54;margin-top:2px;letter-spacing:.3px;text-transform:uppercase;font-weight:700}
+  .pd-meta{text-align:right;font-size:10.5px;line-height:1.35}
+  .pd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+  .pd-kpi{border:1px solid #cbd6d0;border-radius:6px;padding:7px 8px;background:#f7faf8}
+  .pd-kpi b{display:block;font-size:16px;color:#15221e}
+  .pd-kpi span{font-size:9.5px;color:#4a5a54}
+  .pd-kpi.warn{background:#fdf0cf;border-color:#f0a202}
+  .pd-kpi.crit{background:#fde8e4;border-color:#c4452a}
+  .pd-kpi.crit b{color:#c4452a}
+  .pd-sec{margin-bottom:9px;page-break-inside:avoid}
+  .pd-sec h3{font:700 11.5px/1.2 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.4px;color:#1d7a5a;border-bottom:1px solid #dbe3df;padding-bottom:3px;margin:0 0 6px}
+  .pd-tbl{width:100%;border-collapse:collapse;font-size:10.5px}
+  .pd-tbl th,.pd-tbl td{border:1px solid #dbe3df;padding:4px 6px;text-align:left;vertical-align:top}
+  .pd-tbl th{background:#eef5f1;font-weight:700}
+  .pd-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pd-box{border:1px solid #dbe3df;border-radius:6px;padding:7px 9px;background:#fff}
+  .pd-box ul{margin:3px 0 0 14px;padding:0}
+  .pd-box li{margin-bottom:2px}
+  .pd-roi{background:#eef5f1;border:1px solid #1d7a5a;border-radius:6px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;font-size:10.5px}
+  .pd-sign{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:14px;padding-top:8px;border-top:1px dashed #aab8b1;font-size:10px;color:#4a5a54}
+  .pd-line{border-bottom:1px solid #5d6f69;height:20px;margin-bottom:3px}
+  .pd-foot{margin-top:8px;text-align:center;font-size:9.5px;color:#5d6f69}
+}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="hdr-top">
+    <h1>Ward<span>Pulse</span></h1>
+    <div class="lang-sw" role="group" aria-label="Language toggle">
+      <button type="button" id="langEn" class="active">EN</button>
+      <button type="button" id="langHi">हिंदी</button>
+    </div>
+  </div>
+  <div class="hdr-pills">
+    <button class="badge" id="badge" aria-label="Set your ward and area" aria-expanded="false">📍 <span id="bl">Select Your Ward &amp; Area · Live</span></button>
+    <div class="champ" id="champ" aria-live="polite"></div>
+  </div>
+</header>
+
+<section id="feed">
+  <div class="card" id="wardBox" hidden>
+    <p class="q" id="locHdr">Set your location</p>
+    <input type="text" id="wNo" maxlength="30" placeholder="Ward number (e.g. 12)" inputmode="text">
+    <input type="text" id="wArea" maxlength="60" placeholder="Colony / area and city">
+    <button class="btn" id="wardSave">Save location</button>
+  </div>
+  <div class="card">
+    <select id="cat" aria-label="Issue type"></select>
+    <input type="text" id="loc" maxlength="80" placeholder="Landmark or street (helps crews find it)">
+    <textarea id="txt" maxlength="220" placeholder="What’s the waste problem?"></textarea>
+    <div class="comp-row">
+      <input type="file" id="photoIn" accept="image/*" hidden>
+      <label for="photoIn" class="photo-pick" id="photoLbl">📷 <span id="photoLblTxt">Add 'Before' photo (GPS stamped)</span></label>
+    </div>
+    <div class="photo-prev" id="photoPrev" hidden>
+      <img id="photoThumb" alt="Before photo preview">
+      <span class="pbadge" id="prevBadge">Before</span>
+      <button type="button" class="pdel" id="photoDel" aria-label="Remove photo">✕</button>
+    </div>
+    <button class="btn" id="postBtn">Post issue</button>
+  </div>
+  <h2 id="issuesHdr">Issues in your ward</h2>
+  <label class="adm"><input type="checkbox" id="off"> <span id="offLbl">Officials view (demo: update status &amp; 'After' photo)</span></label>
+  <div class="fbar" id="fbar" hidden></div>
+  <div id="list" style="margin-top:10px"></div>
+</section>
+
+<section id="survey" hidden>
+  <h2 id="srvHdr" style="margin-top:6px">Govt survey</h2>
+  <div class="mute" id="srvSub" style="margin-bottom:12px">Pick a topic. Three questions plus one smart follow-up, under a minute.</div>
+  <div id="qs"></div>
+  <button class="btn" id="subBtn" hidden disabled>Submit survey</button>
+  <h2 id="sumHdr">AI summary for officials</h2>
+  <div id="sum"></div>
+  <textarea id="rep" readonly hidden style="min-height:180px"></textarea>
+</section>
+<footer>WardPulse — Built by Rydham Rathore</footer>
+</main>
+
+<nav role="tablist">
+  <button role="tab" id="t1" aria-selected="true" data-t="feed"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span id="t1Lbl">Community Feed</span></button>
+  <button role="tab" id="t2" aria-selected="false" data-t="survey"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span id="t2Lbl">Govt Survey &amp; AI Summary</span></button>
+</nav>
+<div class="toast" id="toast"></div>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo preview">
+  <button type="button" id="lbClose" aria-label="Close photo">✕</button>
+  <img id="lbImg" alt="">
+  <div class="lb-cap" id="lbCap"></div>
+</div>
+<div id="printDossier" aria-hidden="true"></div>
+
+<script>
+var URL_=(location.protocol==="http:"||location.protocol==="https:")?location.href.split("#")[0]:"https://claude.ai/artifact/3EJJogLVHte3ntGrm46AMz";
+var CATS=[
+  {k:"Missed pickup",hi:"कचरा गाड़ी नहीं आई",t:"pickup"},
+  {k:"Overflowing bins",hi:"कूड़ेदान ओवरफ़्लो",t:"bins"},
+  {k:"Illegal dumping",hi:"अवैध कचरा फेंकना",t:"bins"},
+  {k:"Burning waste",hi:"कचरा जलाना",t:"bins"},
+  {k:"Clogged drain",hi:"बंद नाली",t:"drains"},
+  {k:"Waterlogging",hi:"जलभराव",t:"drains"},
+  {k:"No segregation",hi:"कचरा अलग न करना",t:"seg"}
+];
+var CT={};CATS.forEach(function(c){CT[c.k]=c.t;CT[c.hi]=c.t});
+var CAT_HI={};CATS.forEach(function(c){CAT_HI[c.k]=c.hi});
+
+var I18N={
+en:{
+  badgeEmpty:"Select Your Ward & Area · Live",badgeAria:"Set your ward and area",wardPre:"Ward ",live:"Live",
+  setLoc:"Set your location",phWard:"Ward number (e.g. 12)",phArea:"Colony / area and city",saveLoc:"Save location",
+  errLoc:"Enter your ward number or area",savedLoc:"Location saved",
+  catAria:"Issue type",phLoc:"Landmark or street (helps crews find it)",phTxt:"What’s the waste problem?",
+  addPhoto:"Add 'Before' photo (GPS stamped)",chgPhoto:"Change 'Before' photo",remPhoto:"Remove photo",
+  stamping:"Acquiring GPS & stamping photo...",gpsVer:"GPS Verified",auditTag:"WARDPULSE AUDIT",
+  beforeLbl:"BEFORE PROOF",afterLbl:"RESOLVED PROOF",
+  before:"Before",after:"Resolved",proof:"Geo-Stamped Before & After Proof",
+  postBtn:"Post issue",issuesHdr:"Issues in your ward",offLbl:"Officials view (demo: update status & 'After' photo)",
+  fAll:"All",noMatch:"No issues in this status",
+  emptyTitle:"No issues posted yet",emptySub:"Be the first to report a waste problem in your ward. Neighbours can upvote it so the biggest problem rises to the top.",
+  urgent:"Priority #1 · ",shareWa:"Share on WhatsApp",attachAfter:"Attach 'After' photo (GPS)",chgAfter:"Update 'After' photo",remAfter:"Remove 'After' photo",
+  delBtn:"Delete",delArm:"Tap again to delete",deleted:"Issue deleted",
+  slaActive:"⏱ Active · Reported {t} ago",slaBreach:"⚠ SLA Breached · >48h Unresolved",slaRes:"✓ Resolved in {t}",slaDone:"✓ Resolved",
+  piLbl:"PI",justNow:"<1m",mAgo:"m",hAgo:"h",dAgo:"d",
+  errTxt:"Add a few more details first",posted:"Issue posted",stUpd:"Status updated",photoAdded:"Geo-timestamped photo attached",badImg:"Could not load image",storFull:"Storage full — try removing older items",
+  srvHdr:"Govt survey",srvSub:"Pick a topic. Three questions plus one smart follow-up, under a minute.",
+  resp1:"response",respN:"responses",allTopics:"← All topics",aiFu:"AI follow-up",
+  fuPos:"All your answers were positive, so the AI asks what would improve things further.",
+  fuNeg:"Because you chose “{o}”, the AI wants to dig deeper.",
+  subBtn:"Submit survey",srvSaved:"Thank you, response saved",
+  sumHdr:"AI summary for officials",aiBusy:"AI is analysing ward SLA, GPS proofs & surveys",
+  noData:"No data yet",noDataSub:"The AI summary appears once residents post issues or complete a survey track.",
+  urgTitle:"Ward Urgency Score",urgWord:"urgency",urgNote:"Blends survey severity, open-issue upvotes, SLA breaches (>48h), backlog size and resolution rate.",
+  bands:["Low","Moderate","High","Critical"],
+  kpiPosts:"Issues posted",kpiReplies:"Survey replies",kpiBreach:"SLA breached",
+  resRate:"Resolution rate",photoEvidence:"geo-stamped photos",verifiedFixes:"Before/After verified",
+  allocHdr:"Resource allocation engine",allocSub:"Recommended weekly sanitation crew & budget split based on Priority Index and survey severity.",
+  fixesHdr:"Priority fixes, ranked by community & SLA",votesWord:"upvotes",srvWord:"survey",savesPre:"Est. annual saving ~",savesSuf:"/yr",
+  patHdr:"Root-cause & hotspot clustering",locsLbl:"Hotspot locations",hotspot:"repeat hotspot",termsLbl:"Recurring symptoms",srvInsLbl:"Survey root-cause signals",
+  noTerms:"Not enough repeat words yet. More posts will reveal patterns.",
+  costHdr:"Municipal ROI & survey cost saved",soFar:"So far",inputs:"digital inputs",at1k:"At 1,000 households",hrs:"staff hrs",
+  costNote:"Benchmark: Manual door-to-door survey (~₹60 & 15 staff mins/household) vs WardPulse digital capture (~₹2 & 1 min/household).",
+  dossierBtn:"Generate Official Ward Dossier (Print / Save PDF)",cpyBtn:"Copy Official Ward Brief",waBriefBtn:"Send brief on WhatsApp",
+  copied:"Official brief copied",copyFb:"Select all and copy the brief below",printErr:"Print dialog unavailable on this device — use Copy Brief instead",
+  tabFeed:"Community Feed",tabSrv:"Govt Survey & AI Summary",
+  impactTitle:"Your Civic Impact",champTitle:"Ward Champion",toChamp:"to Ward Champion",
+  repW:"reported",upvW:"upvoted",srvW:"surveyed",actW:"civic actions",
+  voteAria:"Upvote, {n} votes",statusAria:"Update status",
+  stn:["Open","In progress","Resolved"],
+  waPre:"🚮 Waste problem in ",waOur:"our ward",waAt:" at ",waVote:"\nPlease upvote it on WardPulse so the ward office fixes it sooner: ",
+  trkShort:{pickup:"Pickup Logistics",bins:"Bins & Dumping",drains:"Drainage & Flooding",seg:"Segregation"}
+},
+hi:{
+  badgeEmpty:"अपना वार्ड और क्षेत्र चुनें · लाइव",badgeAria:"अपना वार्ड और क्षेत्र सेट करें",wardPre:"वार्ड ",live:"लाइव",
+  setLoc:"अपना स्थान चुनें",phWard:"वार्ड नंबर (जैसे 12)",phArea:"कॉलोनी / क्षेत्र और शहर",saveLoc:"स्थान सेव करें",
+  errLoc:"कृपया अपना वार्ड नंबर या क्षेत्र लिखें",savedLoc:"स्थान सेव हो गया",
+  catAria:"समस्या का प्रकार",phLoc:"आस-पास की पहचान या गली (ताकि सफ़ाईकर्मी आसानी से पहुँचें)",phTxt:"यहाँ कचरे या सफ़ाई की क्या समस्या है?",
+  addPhoto:"'पहले' की फ़ोटो जोड़ें (GPS स्टैम्प सहित)",chgPhoto:"'पहले' की फ़ोटो बदलें",remPhoto:"फ़ोटो हटाएँ",
+  stamping:"GPS और टाइमस्टैम्प जोड़ा जा रहा है...",gpsVer:"GPS सत्यापित",auditTag:"WARDPULSE ऑडिट",
+  beforeLbl:"पहले का प्रमाण",afterLbl:"समाधान प्रमाण",
+  before:"पहले",after:"समाधान के बाद",proof:"GPS-स्टैम्प पहले और बाद का प्रमाण",
+  postBtn:"शिकायत पोस्ट करें",issuesHdr:"आपके वार्ड की समस्याएँ",offLbl:"अधिकारी मोड (डेमो: स्थिति बदलें और समाधान फ़ोटो जोड़ें)",
+  fAll:"सभी",noMatch:"इस श्रेणी में कोई शिकायत नहीं है",
+  emptyTitle:"अभी कोई शिकायत पोस्ट नहीं हुई है",emptySub:"अपने वार्ड की सफ़ाई समस्या की पहली रिपोर्ट करें। पड़ोसी इसे अपवोट कर सकते हैं ताकि सबसे बड़ी समस्या सबसे ऊपर दिखे।",
+  urgent:"प्राथमिकता #1 · ",shareWa:"WhatsApp पर शेयर करें",attachAfter:"'समाधान' फ़ोटो जोड़ें (GPS)",chgAfter:"'समाधान' फ़ोटो बदलें",remAfter:"समाधान फ़ोटो हटाएँ",
+  delBtn:"हटाएँ",delArm:"पक्का हटाने के लिए फिर दबाएँ",deleted:"शिकायत हटा दी गई",
+  slaActive:"⏱ सक्रिय · {t} पहले दर्ज",slaBreach:"⚠ SLA उल्लंघन · >48 घंटे से लंबित",slaRes:"✓ {t} में हल",slaDone:"✓ हल हो गया",
+  piLbl:"PI",justNow:"<1 मिनट",mAgo:" मिनट",hAgo:" घंटे",dAgo:" दिन",
+  errTxt:"कृपया समस्या के बारे में थोड़ा और लिखें",posted:"शिकायत पोस्ट हो गई",stUpd:"स्थिति अपडेट हो गई",photoAdded:"GPS-टाइमस्टैम्प फ़ोटो जुड़ गई",badImg:"फ़ोटो लोड नहीं हो सकी",storFull:"स्टोरेज भर गया है — कुछ पुरानी पोस्ट हटाकर देखें",
+  srvHdr:"सरकारी सर्वे",srvSub:"कोई विषय चुनें। 3 सवाल और 1 स्मार्ट फ़ॉलो-अप — एक मिनट से कम में पूरा करें।",
+  resp1:"जवाब",respN:"जवाब",allTopics:"← सभी विषय",aiFu:"AI फ़ॉलो-अप",
+  fuPos:"आपके सभी जवाब सकारात्मक हैं, इसलिए AI पूछ रहा है कि इसे और बेहतर कैसे बनाया जा सकता है।",
+  fuNeg:"क्योंकि आपने “{o}” चुना, इसलिए AI थोड़ा और विस्तार से जानना चाहता है।",
+  subBtn:"सर्वे सबमिट करें",srvSaved:"धन्यवाद, आपका जवाब सेव हो गया",
+  sumHdr:"अधिकारियों के लिए AI सारांश",aiBusy:"AI वार्ड SLA, GPS प्रमाण और सर्वे का विश्लेषण कर रहा है",
+  noData:"अभी कोई डेटा नहीं है",noDataSub:"जब निवासी कोई शिकायत पोस्ट करेंगे या सर्वे भरेंगे, तो यहाँ AI सारांश दिखेगा।",
+  urgTitle:"वार्ड तात्कालिकता स्कोर",urgWord:"गंभीरता",urgNote:"यह स्कोर सर्वे की गंभीरता, अपवोट, SLA उल्लंघन (>48 घंटे), लंबित मामले और समाधान दर को मिलाकर बनता है।",
+  bands:["कम","मध्यम","अधिक","गंभीर"],
+  kpiPosts:"कुल शिकायतें",kpiReplies:"सर्वे जवाब",kpiBreach:"SLA उल्लंघन",
+  resRate:"समाधान दर",photoEvidence:"GPS-स्टैम्प फ़ोटो",verifiedFixes:"पहले/बाद सत्यापित",
+  allocHdr:"संसाधन आवंटन इंजन",allocSub:"प्राथमिकता सूचकांक और सर्वे गंभीरता के आधार पर साप्ताहिक सफ़ाई टीम व बजट बँटवारा।",
+  fixesHdr:"प्राथमिक समाधान (अपवोट और SLA अनुसार)",votesWord:"अपवोट",srvWord:"सर्वे",savesPre:"अनुमानित वार्षिक बचत ~",savesSuf:"/साल",
+  patHdr:"मूल कारण और हॉटस्पॉट विश्लेषण",locsLbl:"हॉटस्पॉट स्थान",hotspot:"बार-बार होने वाली जगह",termsLbl:"प्रमुख लक्षण / शब्द",srvInsLbl:"सर्वे से मिले मुख्य कारण",
+  noTerms:"अभी पर्याप्त दोहराए जाने वाले शब्द नहीं हैं। अधिक पोस्ट से पैटर्न दिखेंगे।",
+  costHdr:"नगर पालिका ROI और सर्वे लागत बचत",soFar:"अब तक",inputs:"डिजिटल इनपुट",at1k:"1,000 घरों के स्तर पर",hrs:"कर्मचारी घंटे",
+  costNote:"मानक: घर-घर मैन्युअल सर्वे (~₹60 व 15 मिनट/घर) बनाम WardPulse डिजिटल रिपोर्टिंग (~₹2 व 1 मिनट/घर)।",
+  dossierBtn:"आधिकारिक वार्ड डोज़ियर बनाएँ (प्रिंट / PDF सेव करें)",cpyBtn:"आधिकारिक वार्ड ब्रीफ़ कॉपी करें",waBriefBtn:"WhatsApp पर ब्रीफ़ भेजें",
+  copied:"आधिकारिक ब्रीफ़ कॉपी हो गया",copyFb:"नीचे दिए ब्रीफ़ को चुनकर कॉपी करें",printErr:"इस डिवाइस पर प्रिंट उपलब्ध नहीं है — कॉपी ब्रीफ़ का उपयोग करें",
+  tabFeed:"मोहल्ला फ़ीड",tabSrv:"सरकारी सर्वे और AI सारांश",
+  impactTitle:"आपका नागरिक योगदान",champTitle:"वार्ड चैंपियन",toChamp:"वार्ड चैंपियन के लिए",
+  repW:"शिकायतें",upvW:"समर्थन",srvW:"सर्वे",actW:"नागरिक योगदान",
+  voteAria:"अपवोट करें, {n} वोट",statusAria:"स्थिति अपडेट करें",
+  stn:["खुला है","काम जारी है","हल हो गया"],
+  waPre:"🚮 ",waOur:"हमारे वार्ड",waAt:" में सफ़ाई समस्या (",waVote:"):\nकृपया इसे WardPulse पर अपवोट करें ताकि वार्ड ऑफ़िस जल्दी कार्रवाई करे: ",
+  trkShort:{pickup:"पिकअप लॉजिस्टिक्स",bins:"कूड़ेदान व डंपिंग",drains:"नाली व जलभराव",seg:"कचरा पृथक्करण"}
+}
+};
+
+/* Options run from best to worst, so a higher index means a worse situation. */
+var T={
+pickup:{ic:"🚛",col:"#1d7a5a",n:{en:"Garbage Pickup & Truck Timing",hi:"कचरा गाड़ी और पिकअप समय"},qs:[
+  {q:{en:"How often does the garbage truck come?",hi:"कचरा गाड़ी कितनी बार आती है?"},
+   o:{en:["Daily","3–4 times a week","1–2 times a week","Rarely or never"],hi:["रोज़ाना","हफ़्ते में 3–4 बार","हफ़्ते में 1–2 बार","बहुत कम या कभी नहीं"]},
+   fu:{q:{en:"Which days are usually missed?",hi:"आमतौर पर किस दिन गाड़ी नहीं आती?"},
+       o:{en:["Weekdays","Weekends","Random days","Most days"],hi:["कार्यदिवस (सोम–शुक्र)","शनिवार–रविवार","कोई तय दिन नहीं","ज़्यादातर दिन"]}}},
+  {q:{en:"Is pickup on time?",hi:"क्या गाड़ी तय समय पर आती है?"},
+   o:{en:["Always on time","Often a bit late","Very late","Often missed"],hi:["हमेशा समय पर","अक्सर थोड़ी देर से","बहुत देर से","अक्सर छूट जाती है"]},
+   fu:{q:{en:"How late is the truck usually?",hi:"गाड़ी आमतौर पर कितनी देर से आती है?"},
+       o:{en:["1–2 hours","Half a day","Next day","It never comes"],hi:["1–2 घंटे","आधा दिन","अगले दिन","आती ही नहीं"]}}},
+  {q:{en:"How is waste collected from you?",hi:"आपके घर से कचरा कैसे उठाया जाता है?"},
+   o:{en:["Door to door","Whistle at the gate","I carry it to a point","No collection near me"],hi:["घर के दरवाज़े से","गेट पर सीटी/हॉर्न से","खुद कूड़ा पॉइंट तक ले जाना पड़ता है","आस-पास कोई कलेक्शन नहीं"]},
+   fu:{q:{en:"How far do you walk to dump it?",hi:"कचरा फेंकने के लिए कितनी दूर चलना पड़ता है?"},
+       o:{en:["Under 100 m","100–300 m","Over 300 m","I dump it on the roadside"],hi:["100 मीटर से कम","100–300 मीटर","300 मीटर से ज़्यादा","सड़क किनारे डालना पड़ता है"]}}}
+],ok:{q:{en:"What one change would help most?",hi:"कौन-सा एक बदलाव सबसे ज़्यादा मदद करेगा?"},
+      o:{en:["Fixed timings","WhatsApp alerts","More trucks","Nothing, it’s fine"],hi:["तय समय","WhatsApp अलर्ट","ज़्यादा गाड़ियाँ","कुछ नहीं, सब ठीक है"]}}},
+
+bins:{ic:"🗑️",col:"#f0a202",n:{en:"Overflowing Bins & Illegal Dumping",hi:"ओवरफ़्लो कूड़ेदान और अवैध डंपिंग"},qs:[
+  {q:{en:"How full are public bins near you?",hi:"आपके आस-पास के सार्वजनिक कूड़ेदान कितने भरे रहते हैं?"},
+   o:{en:["Mostly empty","Half full","Full","Overflowing"],hi:["ज़्यादातर खाली","आधे भरे","पूरे भरे","बाहर बिखरा (ओवरफ़्लो)"]},
+   fu:{q:{en:"How often are they emptied?",hi:"इन्हें कितनी बार खाली किया जाता है?"},
+       o:{en:["Daily","Every 2–3 days","Weekly","Rarely"],hi:["रोज़ाना","हर 2–3 दिन में","हफ़्ते में एक बार","बहुत कम"]}}},
+  {q:{en:"Do you see waste dumped on plots or roadsides?",hi:"क्या खाली प्लॉट या सड़क किनारे कचरा पड़ा दिखता है?"},
+   o:{en:["Never","Sometimes","Often","Daily"],hi:["कभी नहीं","कभी-कभी","अक्सर","रोज़ाना"]},
+   fu:{q:{en:"What is mostly dumped?",hi:"वहाँ ज़्यादातर क्या फेंका जाता है?"},
+       o:{en:["Household waste","Construction debris","Garden waste","Commercial waste"],hi:["घरेलू कचरा","निर्माण का मलबा","पेड़-पौधों का कचरा","दुकान/बाज़ार का कचरा"]}}},
+  {q:{en:"How soon is dumped waste cleared?",hi:"फेंका हुआ कचरा कितनी जल्दी साफ़ होता है?"},
+   o:{en:["Within a day","Within a week","After weeks","Never"],hi:["एक दिन के अंदर","एक हफ़्ते में","हफ़्तों बाद","कभी नहीं"]},
+   fu:{q:{en:"Where is the worst spot?",hi:"सबसे ख़राब जगह कौन-सी है?"},
+       o:{en:["Near the market","Near a school or temple","Empty plot","Roadside corner"],hi:["बाज़ार के पास","स्कूल या मंदिर के पास","खाली प्लॉट","सड़क का कोना"]}}}
+],ok:{q:{en:"What would help most?",hi:"सबसे ज़्यादा क्या मददगार होगा?"},
+      o:{en:["More bins","Cameras and fines","Faster clearing","Awareness drive"],hi:["ज़्यादा कूड़ेदान","कैमरे और जुर्माना","तेज़ी से सफ़ाई","जागरूकता अभियान"]}}},
+
+drains:{ic:"🌧️",col:"#c4452a",n:{en:"Clogged Drains & Waterlogging",hi:"बंद नालियाँ और जलभराव"},qs:[
+  {q:{en:"Are drains near you clogged?",hi:"क्या आपके आस-पास की नालियाँ बंद हैं?"},
+   o:{en:["Clear","Slightly blocked","Often blocked","Always blocked"],hi:["साफ़ हैं","थोड़ी रुकी हैं","अक्सर बंद रहती हैं","हमेशा बंद रहती हैं"]},
+   fu:{q:{en:"What blocks them most?",hi:"नालियों में सबसे ज़्यादा क्या फँसता है?"},
+       o:{en:["Plastic","Food waste","Silt and mud","Construction debris"],hi:["प्लास्टिक","खाना/गीला कचरा","गाद और मिट्टी","निर्माण का मलबा"]}}},
+  {q:{en:"Does water collect after rain?",hi:"क्या बारिश के बाद पानी भर जाता है?"},
+   o:{en:["Never","Under an hour","Several hours","A day or more"],hi:["कभी नहीं","एक घंटे से कम","कई घंटों तक","एक दिन या उससे ज़्यादा"]},
+   fu:{q:{en:"Where does water collect?",hi:"पानी कहाँ भरता है?"},
+       o:{en:["Main road","Inside lanes","Near house gates","Open plots"],hi:["मुख्य सड़क पर","गलियों के अंदर","घरों के गेट के पास","खाली प्लॉट में"]}}},
+  {q:{en:"When were drains last cleaned?",hi:"नालियों की पिछली सफ़ाई कब हुई थी?"},
+   o:{en:["This month","A few months ago","Over a year ago","Don’t remember"],hi:["इसी महीने","कुछ महीने पहले","एक साल से ज़्यादा पहले","याद नहीं"]},
+   fu:{q:{en:"Was it done before the monsoon?",hi:"क्या मानसून से पहले सफ़ाई हुई थी?"},
+       o:{en:["Yes","Partly","No","Not sure"],hi:["हाँ","आधी-अधूरी","नहीं","पता नहीं"]}}}
+],ok:{q:{en:"What would help most?",hi:"सबसे ज़्यादा क्या मदद करेगा?"},
+      o:{en:["Pre-monsoon cleaning","Covered drains","Fines for dumping","Regular inspections"],hi:["मानसून से पहले सफ़ाई","ढकी हुई नालियाँ","कचरा डालने पर जुर्माना","नियमित निरीक्षण"]}}},
+
+seg:{ic:"♻️",col:"#2364aa",n:{en:"Waste Segregation & Recycling",hi:"कचरा पृथक्करण और रीसाइक्लिंग"},qs:[
+  {q:{en:"Do you separate wet and dry waste at home?",hi:"क्या आप घर पर गीला और सूखा कचरा अलग रखते हैं?"},
+   o:{en:["Yes, always","Sometimes","Rarely","Never"],hi:["हाँ, हमेशा","कभी-कभी","बहुत कम","कभी नहीं"]},
+   fu:{q:{en:"What stops you?",hi:"अलग रखने में क्या दिक्कत आती है?"},
+       o:{en:["No separate bins","Collector mixes it","Don’t know how","No time"],hi:["अलग डस्टबिन नहीं हैं","सफ़ाईकर्मी मिलाकर ले जाता है","तरीका नहीं पता","समय नहीं मिलता"]}}},
+  {q:{en:"Does the collector take wet and dry separately?",hi:"क्या कचरा लेने वाला गीला और सूखा अलग-अलग लेता है?"},
+   o:{en:["Yes, separately","Sometimes","One mixed lift","Don’t know"],hi:["हाँ, अलग-अलग","कभी-कभी","एक साथ मिलाकर","पता नहीं"]},
+   fu:{q:{en:"What do you see happening?",hi:"अक्सर क्या होता दिखता है?"},
+       o:{en:["Both go in one truck","Only dry is taken","Only wet is taken","Crew refuses mixed waste"],hi:["दोनों एक ही गाड़ी में डाल देते हैं","सिर्फ़ सूखा लेते हैं","सिर्फ़ गीला लेते हैं","मिला कचरा लेने से मना करते हैं"]}}},
+  {q:{en:"Can you reach recycling or composting?",hi:"क्या आस-पास रीसाइक्लिंग या खाद बनाने की सुविधा है?"},
+   o:{en:["Yes, both","Only one","Not nearby","Didn’t know it exists"],hi:["हाँ, दोनों हैं","सिर्फ़ एक है","आस-पास नहीं है","ऐसी सुविधा की जानकारी नहीं"]},
+   fu:{q:{en:"What would you use?",hi:"आप इनमें से किसका उपयोग करना चाहेंगे?"},
+       o:{en:["Community compost","Dry-waste pickup","Local scrap dealer","Home compost kit"],hi:["सामुदायिक कम्पोस्ट","सूखे कचरे का पिकअप","स्थानीय कबाड़ी","घर की कम्पोस्ट किट"]}}}
+],ok:{q:{en:"What would motivate you to segregate?",hi:"कचरा अलग करने के लिए आपको क्या प्रेरित करेगा?"},
+      o:{en:["Free bins","Reminders","Rewards","Fines for others"],hi:["मुफ़्त डस्टबिन","रिमाइंडर","प्रोत्साहन/इनाम","नियम तोड़ने पर जुर्माना"]}}}
+};
+
+var FIX={
+pickup:{
+  en:["Publish street-wise truck timings and track vehicles by GPS","Residents know when to expect the truck; supervisors catch skipped routes."],
+  hi:["गली के अनुसार गाड़ी का समय तय करें और GPS से ट्रैकिंग हो","निवासियों को सही समय पता रहेगा और छूटे हुए रूट पकड़े जा सकेंगे।"],
+  s:140000},
+bins:{
+  en:["Add larger shared bins, a second lift at hotspots and cameras at dump spots","Fewer emergency clean-ups and repeat complaints from the same places."],
+  hi:["बड़े कूड़ेदान लगाएँ, मुख्य जगहों पर दो बार उठाव और डंप पॉइंट पर कैमरे लगाएँ","आपातकालीन सफ़ाई और एक ही जगह की बार-बार शिकायतें कम होंगी।"],
+  s:180000},
+drains:{
+  en:["Clear drains on a fixed pre-monsoon schedule","Prevents waterlogging and far costlier emergency repairs."],
+  hi:["मानसून से पहले तय समय पर नालियों की पूरी सफ़ाई कराएँ","जलभराव रुकेगा और महंगी आपातकालीन मरम्मत से बचाव होगा।"],
+  s:110000},
+seg:{
+  en:["Run a wet/dry segregation drive with separate collection timings","Less landfill load and more compost and recyclables recovered."],
+  hi:["गीले और सूखे कचरे के लिए अलग समय और जागरूकता अभियान चलाएँ","डंपिंग ग्राउंड का बोझ घटेगा और ज़्यादा खाद व रीसाइक्लिंग होगी।"],
+  s:150000}
+};
+
+var KEY="wardpulse-v4";
+var S={ward:{no:"",area:""},posts:[],voted:{},resp:[],nid:1,lang:"en"};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.posts){S=p;S.ward=S.ward||{no:"",area:""};S.resp=S.resp||[];S.voted=S.voted||{};S.lang=S.lang==="hi"?"hi":"en"}}}catch(e){}
+function L(){return S.lang||"en"}
+function tr(k){return I18N[L()][k]||I18N.en[k]||""}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast(tr("storFull"));return false}}
+function $(i){return document.getElementById(i)}
+function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
+function inr(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
+function toast(m){var t=$("toast");t.textContent=m;t.className="toast on";clearTimeout(toast.h);toast.h=setTimeout(function(){t.className="toast"},2400)}
+function wardName(){
+  var w=S.ward,no=w.no?w.no.replace(/^(ward|वार्ड)\s*/i,""):"";
+  return (no?tr("wardPre")+no:"")+(no&&w.area?", ":"")+w.area;
+}
+function catLabel(c){
+  if(L()==="hi")return CAT_HI[c]||c;
+  for(var i=0;i<CATS.length;i++)if(CATS[i].hi===c)return CATS[i].k;
+  return c;
+}
+function fmtDur(ms){
+  var m=Math.floor(Math.max(0,ms)/60000);
+  if(m<1)return tr("justNow");
+  if(m<60)return m+tr("mAgo");
+  var h=Math.floor(m/60);
+  if(h<48)return h+tr("hAgo");
+  return Math.floor(h/24)+tr("dAgo");
+}
+function slaInfo(p){
+  if(p.st===2){
+    var dur=p.resAt&&p.resAt>=p.at?fmtDur(p.resAt-p.at):null;
+    return {cls:"ok",txt:dur?tr("slaRes").replace("{t}",dur):tr("slaDone"),breach:false,hrs:0};
+  }
+  var ms=Math.max(0,Date.now()-p.at),hrs=ms/3600000;
+  if(hrs>=48)return {cls:"breach",txt:tr("slaBreach")+" ("+Math.floor(hrs)+tr("hAgo")+")",breach:true,hrs:hrs};
+  return {cls:"",txt:tr("slaActive").replace("{t}",fmtDur(ms)),breach:false,hrs:hrs};
+}
+function priorityIndex(p){
+  if(p.st===2)return -1;
+  var hrs=Math.max(0,(Date.now()-p.at)/3600000);
+  return Math.round((p.v*10)+Math.min(48,hrs)*0.5+(hrs>=48?20:0)+(p.img?2:0));
+}
+
+/* Forensic Geo-Timestamp Photo Watermark */
+var geoCache=null,pendingImg=null,pendingGeo=null;
+function getGeo(cb){
+  if(geoCache&&(Date.now()-geoCache.ts)<120000){cb(geoCache);return}
+  if(!navigator.geolocation){cb(null);return}
+  var done=false;
+  var timer=setTimeout(function(){if(!done){done=true;cb(geoCache||null)}},2800);
+  try{
+    navigator.geolocation.getCurrentPosition(
+      function(pos){
+        if(done)return;done=true;clearTimeout(timer);
+        geoCache={lat:pos.coords.latitude,lng:pos.coords.longitude,acc:Math.round(pos.coords.accuracy||0),ts:Date.now()};
+        cb(geoCache);
+      },
+      function(){if(!done){done=true;clearTimeout(timer);cb(geoCache||null)}},
+      {enableHighAccuracy:true,timeout:2600,maximumAge:60000}
+    );
+  }catch(e){if(!done){done=true;clearTimeout(timer);cb(null)}}
+}
+function fmtCoords(g){
+  if(!g||typeof g.lat!=="number")return tr("gpsVer");
+  return Math.abs(g.lat).toFixed(4)+"°"+(g.lat>=0?"N":"S")+", "+Math.abs(g.lng).toFixed(4)+"°"+(g.lng>=0?"E":"W");
+}
+function fitCanvasText(ctx,text,maxW){
+  if(ctx.measureText(text).width<=maxW)return text;
+  while(text.length>4&&ctx.measureText(text+"…").width>maxW)text=text.slice(0,-1);
+  return text+"…";
+}
+function stampPhoto(file,kind,cb){
+  if(!file||!file.type||file.type.indexOf("image/")!==0){toast(tr("badImg"));return}
+  if(!geoCache)toast(tr("stamping"));
+  var url=URL.createObjectURL(file),im=new Image(),imgReady=false,geoDone=false,geoRes=null;
+  function renderStamp(){
+    if(!imgReady||!geoDone)return;
+    var maxW=540,maxH=600,w=im.width,h=im.height;
+    var sc=Math.min(1,maxW/w,maxH/h);
+    w=Math.max(360,Math.round(w*sc));
+    h=Math.round(im.height*(w/im.width));
+    if(h>maxH){h=maxH;w=Math.max(320,Math.round(im.width*(h/im.height)))}
+    var cv=document.createElement("canvas");cv.width=w;cv.height=h;
+    var ctx=cv.getContext("2d");
+    ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);
+    ctx.drawImage(im,0,0,w,h);
+    URL.revokeObjectURL(url);
+
+    var barH=Math.max(46,Math.round(w*0.115));
+    var f1=Math.max(11,Math.round(barH*0.27));
+    var f2=Math.max(10,Math.round(barH*0.23));
+    ctx.fillStyle="rgba(11, 23, 18, 0.88)";
+    ctx.fillRect(0,h-barH,w,barH);
+    ctx.fillStyle=kind==="after"?"#4fc79b":"#f0a202";
+    ctx.fillRect(0,h-barH,w,2.5);
+
+    var now=new Date();
+    var dt=now.toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
+    var auditId="WP-"+((now.getTime()>>>0).toString(16).slice(-4).toUpperCase());
+    var wn=wardName()||tr("auditTag");
+    var tag=kind==="after"?tr("afterLbl"):tr("beforeLbl");
+    var gpsStr=fmtCoords(geoRes);
+
+    ctx.textBaseline="middle";
+    ctx.fillStyle="#ffffff";
+    ctx.font="700 "+f1+"px system-ui, -apple-system, sans-serif";
+    var l1=fitCanvasText(ctx,"📍 "+wn+"  •  "+tag,w-20);
+    ctx.fillText(l1,10,h-barH+Math.round(barH*0.33));
+
+    ctx.fillStyle="#dbe3df";
+    ctx.font="600 "+f2+"px ui-monospace, SFMono-Regular, Menlo, monospace";
+    var l2=fitCanvasText(ctx,"🛰 "+gpsStr+"  |  "+dt+"  |  "+auditId,w-20);
+    ctx.fillText(l2,10,h-barH+Math.round(barH*0.72));
+
+    cb(cv.toDataURL("image/jpeg",0.66),{gps:gpsStr,at:dt,id:auditId,ward:wn});
+  }
+  im.onload=function(){imgReady=true;renderStamp()};
+  im.onerror=function(){URL.revokeObjectURL(url);toast(tr("badImg"))};
+  im.src=url;
+  getGeo(function(g){geoRes=g;geoDone=true;renderStamp()});
+}
+
+function renderPreview(){
+  $("photoPrev").hidden=!pendingImg;
+  if(pendingImg)$("photoThumb").src=pendingImg;
+  $("photoLblTxt").textContent=pendingImg?tr("chgPhoto"):tr("addPhoto");
+  $("prevBadge").textContent=tr("before");
+}
+$("photoIn").addEventListener("change",function(e){
+  var f=e.target.files&&e.target.files[0];
+  if(!f)return;
+  stampPhoto(f,"before",function(d,meta){pendingImg=d;pendingGeo=meta;renderPreview();toast(tr("photoAdded"))});
+});
+$("photoDel").onclick=function(){pendingImg=null;pendingGeo=null;$("photoIn").value="";renderPreview()};
+
+/* Lightbox with focus management */
+var lbCaller=null;
+function openLb(src,alt,cap,caller){
+  lbCaller=caller||document.activeElement;
+  $("lbImg").src=src;$("lbImg").alt=alt||"";
+  $("lbCap").textContent=cap||"";
+  $("lb").hidden=false;$("lbClose").focus();
+}
+function closeLb(){$("lb").hidden=true;$("lbImg").src="";$("lbCap").textContent="";if(lbCaller&&lbCaller.focus)lbCaller.focus();lbCaller=null}
+$("lbClose").onclick=closeLb;
+$("lb").onclick=function(e){if(e.target===$("lb"))closeLb()};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("lb").hidden)closeLb()});
+
+/* Civic Champion Progress Badge */
+function renderChamp(){
+  var rep=S.posts.length;
+  var own={};S.posts.forEach(function(p){own[p.id]=1});
+  var upv=Object.keys(S.voted).filter(function(id){return !own[id]}).length;
+  var srv=S.resp.length;
+  var tot=rep+upv+srv;
+  var el=$("champ");
+  var stats=rep+" "+tr("repW")+" · "+upv+" "+tr("upvW")+" · "+srv+" "+tr("srvW");
+  if(tot>=3){
+    el.className="champ gold";
+    el.innerHTML="🏆 <span><b>"+esc(tr("champTitle"))+"</b> · "+tot+" "+esc(tr("actW"))+" <span class='cmute'>("+esc(stats)+")</span></span>";
+  }else{
+    el.className="champ";
+    el.innerHTML="🌱 <span><b>"+esc(tr("impactTitle"))+"</b> ("+tot+"/3 "+esc(tr("toChamp"))+") · <span class='cmute'>"+esc(stats)+"</span></span>";
+  }
+}
+
+/* Ward badge & static translations */
+function renderWard(){
+  var n=wardName();
+  $("bl").textContent=n?n+" · "+tr("live"):tr("badgeEmpty");
+  $("badge").setAttribute("aria-label",tr("badgeAria"));
+}
+function applyLang(){
+  var hi=L()==="hi";
+  document.documentElement.lang=hi?"hi":"en";
+  $("langEn").classList.toggle("active",!hi);
+  $("langHi").classList.toggle("active",hi);
+  $("locHdr").textContent=tr("setLoc");
+  $("wNo").placeholder=tr("phWard");
+  $("wArea").placeholder=tr("phArea");
+  $("wardSave").textContent=tr("saveLoc");
+  var prevCat=$("cat").value;
+  $("cat").innerHTML=CATS.map(function(c){return '<option value="'+esc(c.k)+'">'+esc(hi?c.hi:c.k)+'</option>'}).join("");
+  if(prevCat)$("cat").value=prevCat;
+  $("cat").setAttribute("aria-label",tr("catAria"));
+  $("loc").placeholder=tr("phLoc");
+  $("txt").placeholder=tr("phTxt");
+  $("photoDel").setAttribute("aria-label",tr("remPhoto"));
+  $("postBtn").textContent=tr("postBtn");
+  $("issuesHdr").textContent=tr("issuesHdr");
+  $("offLbl").textContent=tr("offLbl");
+  $("srvHdr").textContent=tr("srvHdr");
+  $("srvSub").textContent=tr("srvSub");
+  $("subBtn").textContent=tr("subBtn");
+  $("sumHdr").textContent=tr("sumHdr");
+  $("t1Lbl").textContent=tr("tabFeed");
+  $("t2Lbl").textContent=tr("tabSrv");
+  renderWard();renderChamp();renderPreview();renderFeed();renderSurvey();renderSummary(false);
+}
+$("langEn").onclick=function(){if(S.lang!=="en"){S.lang="en";save();applyLang()}};
+$("langHi").onclick=function(){if(S.lang!=="hi"){S.lang="hi";save();applyLang()}};
+
+$("badge").onclick=function(){
+  var b=$("wardBox");b.hidden=!b.hidden;
+  $("badge").setAttribute("aria-expanded",String(!b.hidden));
+  if(!b.hidden){$("wNo").value=S.ward.no;$("wArea").value=S.ward.area;$("wNo").focus()}
+};
+function saveWard(){
+  var no=$("wNo").value.trim(),ar=$("wArea").value.trim();
+  if(!no&&!ar){toast(tr("errLoc"));return}
+  S.ward={no:no,area:ar};save();renderWard();$("wardBox").hidden=true;$("badge").setAttribute("aria-expanded","false");toast(tr("savedLoc"));
+}
+$("wardSave").onclick=saveWard;
+["wNo","wArea"].forEach(function(id){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();saveWard()}})});
+
+/* Feed & Filter */
+var filterSt="all",armDel=null;
+function waLink(p){
+  var wn=wardName()||tr("waOur");
+  var m=L()==="hi"
+    ? tr("waPre")+wn+tr("waAt")+catLabel(p.c)+(p.loc?", "+p.loc:"")+tr("waVote")+"“"+p.t+"”\n"+URL_
+    : tr("waPre")+wn+": "+catLabel(p.c)+(p.loc?tr("waAt")+p.loc:"")+".\n“"+p.t+"”"+tr("waVote")+URL_;
+  return "https://wa.me/?text="+encodeURIComponent(m);
+}
+function find(id){return S.posts.filter(function(x){return x.id===id})[0]}
+function sortByPriority(posts){
+  return posts.slice().sort(function(a,b){
+    if((a.st===2)!==(b.st===2))return (a.st===2)-(b.st===2);
+    if(a.st===2)return (b.resAt||b.at)-(a.resAt||a.at)||(b.v-a.v);
+    return (priorityIndex(b)-priorityIndex(a))||(b.v-a.v)||(a.at-b.at);
+  });
+}
+function renderFilters(){
+  var fb=$("fbar");
+  if(!S.posts.length){fb.hidden=true;filterSt="all";return}
+  fb.hidden=false;
+  var stn=tr("stn"),cnt=[0,0,0];
+  S.posts.forEach(function(p){cnt[p.st]=(cnt[p.st]||0)+1});
+  var btns=[{v:"all",l:tr("fAll")+" ("+S.posts.length+")"}];
+  [0,1,2].forEach(function(k){if(cnt[k])btns.push({v:String(k),l:stn[k]+" ("+cnt[k]+")"})});
+  fb.innerHTML=btns.map(function(b){return '<button type="button" class="fbtn'+(String(filterSt)===b.v?' active':'')+'" data-f="'+b.v+'">'+esc(b.l)+'</button>'}).join("");
+}
+$("fbar").addEventListener("click",function(e){
+  var b=e.target.closest(".fbtn");if(!b)return;
+  filterSt=b.dataset.f==="all"?"all":+b.dataset.f;
+  renderFeed();
+});
+function renderFeed(flashId){
+  renderFilters();
+  var off=$("off").checked,stn=tr("stn");
+  var allSorted=sortByPriority(S.posts);
+  var sorted=filterSt==="all"?allSorted:allSorted.filter(function(p){return p.st===filterSt});
+  if(!S.posts.length){$("list").innerHTML='<div class="card empty"><b>'+esc(tr("emptyTitle"))+'</b><p class="meta">'+esc(tr("emptySub"))+'</p></div>';return}
+  if(!sorted.length){$("list").innerHTML='<div class="card empty"><b>'+esc(tr("noMatch"))+'</b></div>';return}
+  var topOpenId=allSorted[0]&&allSorted[0].st!==2?allSorted[0].id:null;
+  $("list").innerHTML=sorted.map(function(p){
+    var first=p.id===topOpenId;
+    var sla=slaInfo(p),pi=priorityIndex(p);
+    var imgsHtml="";
+    if(p.img||p.imgAfter){
+      imgsHtml='<div class="pimgs'+(p.img&&p.imgAfter?' dual':'')+'">';
+      if(p.img){
+        var capB=p.geo?"📍 "+p.geo.ward+" · 🛰 "+p.geo.gps+" · "+p.geo.at+" · "+p.geo.id:"";
+        imgsHtml+='<div class="pimg-box"><img class="pimg" tabindex="0" src="'+p.img+'" data-cap="'+esc(capB)+'" alt="'+esc(tr("before"))+'"><span class="pbadge">'+esc(tr("before"))+'</span></div>';
+      }
+      if(p.imgAfter){
+        var capA=p.geoAfter?"📍 "+p.geoAfter.ward+" · 🛰 "+p.geoAfter.gps+" · "+p.geoAfter.at+" · "+p.geoAfter.id:"";
+        imgsHtml+='<div class="pimg-box"><img class="pimg" tabindex="0" src="'+p.imgAfter+'" data-cap="'+esc(capA)+'" alt="'+esc(tr("after"))+'"><span class="pbadge ok">'+esc(tr("after"))+'</span></div>';
+      }
+      imgsHtml+='</div>';
+      if(p.img&&p.imgAfter)imgsHtml+='<span class="proof-pill">✓ '+esc(tr("proof"))+'</span><br>';
+    }
+    var offHtml="";
+    if(off){
+      var armed=armDel===p.id;
+      offHtml='<div class="off-ctrl"><div class="off-row"><select class="stsel" data-id="'+p.id+'" aria-label="'+esc(tr("statusAria"))+'">'+stn.map(function(s,k){return '<option value="'+k+'"'+(k===p.st?' selected':'')+'>'+esc(s)+'</option>'}).join("")+'</select>'+
+      '<label class="after-pick'+(p.st===2&&!p.imgAfter?' need':'')+'">📷 '+esc(p.imgAfter?tr("chgAfter"):tr("attachAfter"))+'<input type="file" class="after-in" data-id="'+p.id+'" accept="image/*" hidden></label>'+
+      (p.imgAfter?'<button type="button" class="link rem-after" data-id="'+p.id+'" style="font-size:13px;color:var(--red)">'+esc(tr("remAfter"))+'</button>':'')+
+      '<button type="button" class="del-btn'+(armed?' arm':'')+'" data-del="'+p.id+'">'+esc(armed?tr("delArm"):tr("delBtn"))+'</button>'+
+      '</div></div>';
+    }
+    return '<article class="card post'+(first?' top':'')+(sla.breach?' breach-card':'')+(p.st===2?' done':'')+(p.id===flashId?' flash':'')+'">'+
+    '<button class="vote" data-id="'+p.id+'" aria-pressed="'+!!S.voted[p.id]+'" aria-label="'+esc(tr("voteAria").replace("{n}",p.v))+'"><small>▲</small>'+p.v+'</button>'+
+    '<div><span class="tag">'+(first?esc(tr("urgent")):'')+esc(catLabel(p.c))+'</span><span class="st s'+p.st+'">'+esc(stn[p.st])+'</span>'+
+    '<div class="sla-row"><span class="sla '+sla.cls+'" data-sla="'+p.id+'">'+esc(sla.txt)+'</span>'+(pi>=0?'<span class="pi-pill">'+esc(tr("piLbl"))+' '+pi+'</span>':'')+'</div>'+
+    '<p>'+esc(p.t)+'</p>'+
+    imgsHtml+
+    '<div class="meta">'+(p.loc?'📍 '+esc(p.loc)+' · ':'')+new Date(p.at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+'</div>'+
+    '<a class="wa" target="_blank" rel="noopener" href="'+waLink(p)+'">'+esc(tr("shareWa"))+'</a>'+
+    offHtml+
+    '</div></article>'}).join("");
+}
+setInterval(function(){
+  if($("feed").hidden||!S.posts.length)return;
+  S.posts.forEach(function(p){
+    var el=document.querySelector('[data-sla="'+p.id+'"]');
+    if(!el)return;
+    var sla=slaInfo(p);
+    el.className="sla "+sla.cls;
+    el.textContent=sla.txt;
+  });
+},30000);
+
+$("list").addEventListener("click",function(e){
+  var im=e.target.closest(".pimg");if(im){openLb(im.src,im.alt,im.dataset.cap,im);return}
+  var rm=e.target.closest(".rem-after");
+  if(rm){var rp=find(+rm.dataset.id);if(rp){delete rp.imgAfter;delete rp.geoAfter;save();renderFeed(rp.id);renderSummary(false)}return}
+  var dl=e.target.closest(".del-btn");
+  if(dl){
+    var did=+dl.dataset.del;
+    if(armDel!==did){armDel=did;renderFeed();return}
+    S.posts=S.posts.filter(function(x){return x.id!==did});
+    delete S.voted[did];armDel=null;save();renderFeed();renderChamp();renderSummary(false);toast(tr("deleted"));return;
+  }
+  var b=e.target.closest(".vote");if(!b)return;
+  var id=+b.dataset.id,p=find(id);
+  if(S.voted[id]){delete S.voted[id];p.v--}else{S.voted[id]=1;p.v++}
+  save();renderFeed(id);renderChamp();
+});
+$("list").addEventListener("keydown",function(e){
+  if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("pimg")){e.preventDefault();openLb(e.target.src,e.target.alt,e.target.dataset.cap,e.target)}
+});
+$("list").addEventListener("change",function(e){
+  var s=e.target.closest(".stsel");
+  if(s){
+    var sp=find(+s.dataset.id);
+    sp.st=+s.value;
+    if(sp.st===2)sp.resAt=Date.now();else delete sp.resAt;
+    armDel=null;save();renderFeed();renderSummary(false);toast(tr("stUpd"));return;
+  }
+  var af=e.target.closest(".after-in");
+  if(af&&af.files&&af.files[0]){
+    var id=+af.dataset.id,p=find(id);
+    stampPhoto(af.files[0],"after",function(d,meta){
+      p.imgAfter=d;p.geoAfter=meta;
+      if(p.st!==2){p.st=2;p.resAt=Date.now()}
+      if(save()){renderFeed(id);renderSummary(false);toast(tr("photoAdded"))}
+    });
+  }
+});
+$("off").onchange=function(){armDel=null;renderFeed()};
+$("postBtn").onclick=function(){
+  var t=$("txt").value.trim();
+  if(t.length<8){toast(tr("errTxt"));return}
+  var p={id:S.nid++,c:$("cat").value,loc:$("loc").value.trim(),t:t,v:1,at:Date.now(),st:0};
+  if(pendingImg){p.img=pendingImg;if(pendingGeo)p.geo=pendingGeo}
+  S.posts.push(p);S.voted[p.id]=1;
+  if(save()){
+    filterSt="all";
+    $("txt").value="";$("loc").value="";pendingImg=null;pendingGeo=null;$("photoIn").value="";renderPreview();
+    renderFeed(p.id);renderChamp();toast(tr("posted"));
+  }else{
+    S.posts.pop();delete S.voted[p.id];
+  }
+};
+
+/* Survey tracks */
+var U={t:null,a:[null,null,null],f:null};
+function followUp(t){
+  var l=L(),mx=0,qi=0;U.a.forEach(function(v,i){if(v>mx){mx=v;qi=i}});
+  if(mx===0)return {q:t.ok.q[l],o:t.ok.o[l],why:tr("fuPos")};
+  var x=t.qs[qi];return {q:x.fu.q[l],o:x.fu.o[l],why:tr("fuNeg").replace("{o}",x.o[l][U.a[qi]])};
+}
+function qh(title,opts,k,sel,cls){
+  return '<div class="card '+(cls||"")+'"><p class="q">'+esc(title)+'</p><div class="opts">'+opts.map(function(o,i){
+    return '<button class="opt" data-k="'+k+'" data-i="'+i+'" aria-pressed="'+(sel===i)+'">'+esc(o)+'</button>'}).join("")+'</div></div>';
+}
+function renderSurvey(){
+  var el=$("qs"),sb=$("subBtn"),l=L();
+  if(!U.t){
+    el.innerHTML='<div class="tracks">'+Object.keys(T).map(function(k){
+      var c=S.resp.filter(function(r){return r.t===k}).length;
+      return '<button class="trk" data-trk="'+k+'"><span>'+T[k].ic+'</span><b>'+esc(T[k].n[l])+'</b><small>'+c+' '+(c===1?tr("resp1"):tr("respN"))+'</small></button>'}).join("")+'</div>';
+    sb.hidden=true;return;
+  }
+  var t=T[U.t],h='<button class="link" id="back">'+esc(tr("allTopics"))+'</button><p class="q" style="font-size:18px">'+t.ic+' '+esc(t.n[l])+'</p>';
+  t.qs.forEach(function(x,i){h+=qh((i+1)+'. '+x.q[l],x.o[l],i,U.a[i])});
+  var done3=U.a.every(function(v){return v!==null});
+  if(done3){var f=followUp(t);h+='<div class="meta" style="margin:-2px 0 8px"><span class="pill am">'+esc(tr("aiFu"))+'</span> '+esc(f.why)+'</div>'+qh("4. "+f.q,f.o,"f",U.f,"fu")}
+  el.innerHTML=h;sb.hidden=false;sb.disabled=!(done3&&U.f!==null);
+}
+$("qs").addEventListener("click",function(e){
+  var trk=e.target.closest(".trk");
+  if(trk){U={t:trk.dataset.trk,a:[null,null,null],f:null};renderSurvey();window.scrollTo(0,0);return}
+  if(e.target.id==="back"){U={t:null,a:[null,null,null],f:null};renderSurvey();return}
+  var b=e.target.closest(".opt");if(!b)return;
+  var i=+b.dataset.i;
+  if(b.dataset.k==="f")U.f=i;else{U.a[+b.dataset.k]=i;U.f=null}
+  renderSurvey();
+});
+$("subBtn").onclick=function(){
+  var t=T[U.t],l=L(),sev=U.a.reduce(function(s,v,i){return s+v/(t.qs[i].o[l].length-1)},0)/3,f=followUp(t);
+  S.resp.push({t:U.t,a:U.a.slice(),fq:f.q,fa:f.o[U.f],sev:sev,at:Date.now()});
+  save();U={t:null,a:[null,null,null],f:null};renderSurvey();renderChamp();toast(tr("srvSaved"));renderSummary(true);
+  window.scrollTo(0,0);
+};
+
+/* Municipal ROI, Resource Allocation & AI Diagnostic Engine */
+var STOP="this that there with have from near very much been they them their what when where which while about after again also because before being between both could does done each even every just into like many more most must only other over same some such than then these those through under until were will would your road area street still since really नहीं बहुत हमारे यहाँ वहाँ हमारे पास वाला वाली वाले लिए साथ और लेकिन क्योंकि".split(" ");
+function analyze(){
+  var P=S.posts,R=S.resp,open=P.filter(function(p){return p.st!==2}),res=P.length-open.length;
+  var breaches=open.filter(function(p){return (Date.now()-p.at)/3600000>=48}).length;
+  var photos=P.filter(function(p){return !!p.img}).length;
+  var verified=P.filter(function(p){return !!(p.img&&p.imgAfter)}).length;
+  var A={};Object.keys(T).forEach(function(k){A[k]={k:k,votes:0,posts:0,open:0,breaches:0,pi:0,resp:0,sev:0,wt:0}});
+  P.forEach(function(p){
+    var a=A[CT[p.c]||"bins"];a.posts++;
+    if(p.st!==2){
+      a.open++;a.votes+=p.v;
+      var pi=priorityIndex(p);a.pi+=pi;
+      if((Date.now()-p.at)/3600000>=48)a.breaches++;
+    }
+  });
+  R.forEach(function(r){var a=A[r.t];if(a){a.resp++;a.sev+=r.sev}});
+  var alloc=Object.keys(A).map(function(k){
+    var a=A[k];
+    a.wt=(a.votes*10)+(a.sev*28)+(a.breaches*18)+(a.open*5)+(a.resp*4);
+    return a;
+  }).filter(function(a){return a.wt>0||a.posts>0||a.resp>0});
+  var totWt=alloc.reduce(function(s,a){return s+a.wt},0)||1;
+  alloc.forEach(function(a){a.pct=Math.round((a.wt/totWt)*100)});
+  if(alloc.length){
+    var diff=100-alloc.reduce(function(s,a){return s+a.pct},0);
+    alloc.sort(function(a,b){return b.wt-a.wt});
+    alloc[0].pct+=diff;
+  }
+  var ranked=alloc.slice().sort(function(a,b){return (b.pi-a.pi)||(b.votes-a.votes)||(b.sev-a.sev)||(b.posts-a.posts)});
+  var sevAvg=R.length?R.reduce(function(s,r){return s+r.sev},0)/R.length:0,openVotes=open.reduce(function(s,p){return s+p.v},0);
+  var wS=R.length?.35:0,wP=P.length?.65:0,score=0;
+  if(wS+wP>0){
+    var postUrg=P.length?(.32*Math.min(1,openVotes/35)+.15*Math.min(1,open.length/10)+.10*Math.min(1,breaches/4)+.08*(1-res/P.length)):0;
+    score=Math.min(100,Math.round(100*(wS*sevAvg+postUrg)/(wS+wP)));
+  }
+  var bands=tr("bands"),band=score<25?bands[0]:score<50?bands[1]:score<75?bands[2]:bands[3];
+  var locs={},words={},faCounts={};
+  P.forEach(function(p){
+    var l=p.loc.toLowerCase().replace(/\s+/g," ").trim();
+    if(l){locs[l]=locs[l]||{n:p.loc,c:0,v:0,pi:0};locs[l].c++;locs[l].v+=p.v;locs[l].pi+=Math.max(0,priorityIndex(p))}
+    var seen={};(p.t.toLowerCase().match(/[a-z]{4,}|[\u0900-\u097F]{3,}/g)||[]).forEach(function(w){if(STOP.indexOf(w)<0&&!seen[w]){seen[w]=1;words[w]=(words[w]||0)+1}});
+  });
+  R.forEach(function(r){if(r.fa)faCounts[r.fa]=(faCounts[r.fa]||0)+1});
+  var locL=Object.keys(locs).map(function(k){return locs[k]}).sort(function(a,b){return (b.c-a.c)||(b.pi-a.pi)||(b.v-a.v)}).slice(0,4);
+  var wordL=Object.keys(words).filter(function(w){return words[w]>=2}).sort(function(a,b){return words[b]-words[a]}).slice(0,6).map(function(w){return {w:w,c:words[w]}});
+  var srvSignals=Object.keys(faCounts).sort(function(a,b){return faCounts[b]-faCounts[a]}).slice(0,4).map(function(k){return {w:k,c:faCounts[k]}});
+  var N=R.length+P.length;
+  return {P:P,R:R,open:open,res:res,breaches:breaches,photos:photos,verified:verified,
+    alloc:alloc,ranked:ranked.slice(0,3),score:score,band:band,locL:locL,wordL:wordL,srvSignals:srvSignals,N:N,
+    saveRs:N*58,saveHr:N*14/60,proj:1000*58,projHr:1000*14/60};
+}
+
+var lastBrief="";
+function brief(a){
+  var l=L(),d=new Date().toLocaleDateString(l==="hi"?"hi-IN":"en-IN",{day:"numeric",month:"long",year:"numeric"});
+  if(l==="hi"){
+    var H=["आधिकारिक वार्ड ब्रीफ़ — WardPulse","सेवा में: माननीय पार्षद / वार्ड अधिकारी","वार्ड / क्षेत्र: "+(wardName()||"निर्दिष्ट नहीं"),"दिनांक: "+d,"",
+    "1. सारांश","वार्ड तात्कालिकता स्कोर: "+a.score+"/100 ("+a.band+")","दर्ज शिकायतें: "+a.P.length+" ("+a.res+" हल, "+a.open.length+" खुली, "+a.breaches+" SLA उल्लंघन >48 घंटे)","फ़ोटो प्रमाण: "+a.photos+" GPS-स्टैम्प फ़ोटो ("+a.verified+" पहले/बाद सत्यापित)","प्राप्त सर्वे जवाब: "+a.R.length,"",
+    "2. प्राथमिकता समाधान व संसाधन बँटवारा"];
+    a.ranked.forEach(function(x,i){H.push((i+1)+". "+FIX[x.k].hi[0]+" — "+x.votes+" अपवोट, "+x.resp+" सर्वे, आवंटन "+x.pct+"%। अनुमानित बचत: "+inr(FIX[x.k].s)+"/वर्ष।")});
+    H.push("","3. हॉटस्पॉट और मूल कारण");
+    if(a.locL.length)a.locL.forEach(function(loc){H.push("- "+loc.n+": "+loc.c+" शिकायतें, "+loc.v+" अपवोट")});else H.push("- अभी कोई स्थान दर्ज नहीं है।");
+    if(a.srvSignals.length)H.push("- सर्वे से मिले मुख्य कारण: "+a.srvSignals.map(function(x){return x.w+" ("+x.c+")"}).join(", "));
+    if(a.wordL.length)H.push("- प्रमुख लक्षण: "+a.wordL.map(function(x){return x.w+" ("+x.c+")"}).join(", "));
+    H.push("","4. नगर पालिका ROI और लागत-बचत","डिजिटल माध्यम से "+a.N+" इनपुट लेने पर "+inr(a.saveRs)+" और "+a.saveHr.toFixed(1)+" कार्य-घंटों की बचत हुई। 1,000 घरों पर: "+inr(a.proj)+" और "+Math.round(a.projHr)+" घंटे।",
+    "","WardPulse द्वारा तैयार — Built by Rydham Rathore।");
+    return H.join("\n");
+  }
+  var Lns=["OFFICIAL WARD BRIEF — WardPulse","To: The Ward Councillor / Ward Officer","Ward / Area: "+(wardName()||"Not specified"),"Date: "+d,"",
+  "1. EXECUTIVE OVERVIEW","Ward Urgency Score: "+a.score+"/100 ("+a.band+")","Citizen Reports: "+a.P.length+" ("+a.res+" resolved, "+a.open.length+" open, "+a.breaches+" SLA breached >48h)","Forensic Proof: "+a.photos+" GPS-stamped photos ("+a.verified+" Before/After verified)","Survey Replies: "+a.R.length,"",
+  "2. PRIORITY FIXES & RESOURCE ALLOCATION"];
+  a.ranked.forEach(function(x,i){Lns.push((i+1)+". "+FIX[x.k].en[0]+" — "+x.votes+" upvotes, "+x.resp+" survey, recommended allocation "+x.pct+"%. Est. saving: "+inr(FIX[x.k].s)+"/yr.")});
+  Lns.push("","3. HOTSPOTS & ROOT-CAUSE CLUSTERS");
+  if(a.locL.length)a.locL.forEach(function(loc){Lns.push("- "+loc.n+": "+loc.c+" report"+(loc.c>1?"s":"")+", "+loc.v+" upvotes")});else Lns.push("- No locations recorded yet.");
+  if(a.srvSignals.length)Lns.push("- Survey root-cause signals: "+a.srvSignals.map(function(x){return x.w+" ("+x.c+")"}).join(", "));
+  if(a.wordL.length)Lns.push("- Recurring symptoms: "+a.wordL.map(function(x){return x.w+" ("+x.c+")"}).join(", "));
+  Lns.push("","4. MUNICIPAL ROI & SURVEY COST SAVED","Digital capture of "+a.N+" inputs saves "+inr(a.saveRs)+" and "+a.saveHr.toFixed(1)+" staff hours vs door-to-door surveys. At 1,000 households: "+inr(a.proj)+" and "+Math.round(a.projHr)+" hours.",
+  "","Prepared with WardPulse — Built by Rydham Rathore.");
+  return Lns.join("\n");
+}
+
+function buildDossier(a){
+  var hi=L()==="hi",d=new Date().toLocaleDateString(hi?"hi-IN":"en-IN",{day:"2-digit",month:"short",year:"numeric"});
+  var ref="WP-"+new Date().getFullYear()+"-"+String(Math.max(1,S.nid-1)).padStart(3,"0");
+  var wn=wardName()||(hi?"निर्दिष्ट नहीं":"Not Specified");
+  var resRate=a.P.length?Math.round(a.res/a.P.length*100)+"%":"–";
+  var topOpen=sortByPriority(S.posts).filter(function(p){return p.st!==2}).slice(0,5);
+  var h='<div class="pd-hdr"><div><h1 class="pd-title">'+(hi?'आधिकारिक वार्ड गवर्नेंस डोज़ियर':'OFFICIAL WARD GOVERNANCE DOSSIER')+'</h1><div class="pd-sub">WardPulse Municipal Intelligence • Geo-Audited Civic Report</div></div>'+
+    '<div class="pd-meta"><b>'+(hi?'वार्ड: ':'Ward: ')+'</b>'+esc(wn)+'<br><b>'+(hi?'दिनांक: ':'Date: ')+'</b>'+esc(d)+' &nbsp;|&nbsp; <b>Ref:</b> '+ref+'</div></div>';
+
+  h+='<div class="pd-grid">'+
+    '<div class="pd-kpi '+(a.score>=75?'crit':a.score>=50?'warn':'')+'"><b>'+a.score+'/100 ('+esc(a.band)+')</b><span>'+esc(tr("urgTitle"))+'</span></div>'+
+    '<div class="pd-kpi"><b>'+a.P.length+' / '+resRate+'</b><span>'+esc(tr("kpiPosts"))+' / '+esc(tr("resRate"))+'</span></div>'+
+    '<div class="pd-kpi '+(a.breaches?'crit':'')+'"><b>'+a.breaches+'</b><span>'+esc(tr("kpiBreach"))+' (&gt;48h)</span></div>'+
+    '<div class="pd-kpi"><b>'+inr(a.saveRs)+'</b><span>'+(hi?'सर्वे लागत बचत':'Survey Cost Saved')+' ('+a.N+')</span></div>'+
+    '</div>';
+
+  h+='<div class="pd-sec"><h3>'+(hi?'1. संसाधन आवंटन और प्राथमिक कार्ययोजना':'1. Resource Allocation & Priority Action Plan')+'</h3><table class="pd-tbl"><thead><tr><th>'+(hi?'क्षेत्र':'Domain')+'</th><th>'+(hi?'आवंटन':'Share')+'</th><th>'+(hi?'अनुशंसित कार्रवाई':'Recommended Municipal Action')+'</th><th>'+(hi?'अनुमानित बचत':'Est. Saving/Yr')+'</th></tr></thead><tbody>';
+  a.alloc.forEach(function(x){
+    var f=FIX[x.k];
+    h+='<tr><td><b>'+esc(tr("trkShort")[x.k])+'</b><br><span style="color:#4a5a54">'+x.votes+' '+esc(tr("votesWord"))+', '+x.resp+' '+esc(tr("srvWord"))+'</span></td><td><b>'+x.pct+'%</b></td><td>'+esc(f[L()][0])+'</td><td><b>'+inr(f.s)+'</b></td></tr>';
+  });
+  h+='</tbody></table></div>';
+
+  h+='<div class="pd-sec"><div class="pd-two"><div class="pd-box"><h3 style="margin-bottom:4px">'+(hi?'2. हॉटस्पॉट और मूल कारण':'2. Hotspots & Root-Cause Clusters')+'</h3><ul>';
+  if(a.locL.length)a.locL.forEach(function(loc){h+='<li><b>'+esc(loc.n)+'</b>: '+loc.c+' '+(hi?'शिकायतें':'reports')+' ('+loc.v+' '+esc(tr("votesWord"))+')</li>'});
+  else h+='<li>'+(hi?'कोई स्थान दर्ज नहीं':'No specific locations logged')+'</li>';
+  if(a.srvSignals.length)h+='<li><b>'+(hi?'सर्वे संकेत':'Survey Signals')+':</b> '+esc(a.srvSignals.map(function(x){return x.w}).join(", "))+'</li>';
+  if(a.wordL.length)h+='<li><b>'+(hi?'प्रमुख लक्षण':'Key Terms')+':</b> '+esc(a.wordL.map(function(x){return x.w}).join(", "))+'</li>';
+  h+='</ul></div><div class="pd-box"><h3 style="margin-bottom:4px">'+(hi?'3. शीर्ष लंबित मामले (Priority Index)':'3. Top Unresolved Issues (Priority Index)')+'</h3><ul>';
+  if(topOpen.length)topOpen.forEach(function(p){
+    var sla=slaInfo(p);
+    h+='<li><b>['+esc(tr("piLbl"))+' '+priorityIndex(p)+'] '+esc(catLabel(p.c))+'</b>'+(p.loc?' @ '+esc(p.loc):'')+' — '+p.v+'▲'+(sla.breach?' <b style="color:#c4452a">(SLA &gt;48h)</b>':'')+'</li>';
+  });
+  else h+='<li>'+(hi?'कोई लंबित मामला नहीं':'No open issues pending')+'</li>';
+  h+='</ul></div></div></div>';
+
+  h+='<div class="pd-roi"><div><b>'+(hi?'नगर पालिका ROI और ऑडिट प्रमाण: ':'Municipal ROI & Forensic Proof: ')+'</b>'+a.photos+' '+(hi?'GPS-स्टैम्प फ़ोटो':'GPS-stamped photos')+' ('+a.verified+' '+(hi?'सत्यापित समाधान':'verified Before/After')+') • '+a.saveHr.toFixed(1)+' '+(hi?'कर्मचारी घंटे बचे':'staff hrs saved')+'</div><div><b>'+(hi?'1,000 घरों का अनुमान: ':'At 1,000 Households: ')+'</b>'+inr(a.proj)+' / '+Math.round(a.projHr)+' '+(hi?'घंटे':'hrs')+'</div></div>';
+
+  h+='<div class="pd-sign"><div><div class="pd-line"></div>'+(hi?'वार्ड पार्षद / अध्यक्ष के हस्ताक्षर व मुहर':'Ward Councillor Signature & Stamp')+'</div><div><div class="pd-line"></div>'+(hi?'वार्ड अधिकारी / सफ़ाई निरीक्षक':'Ward Officer / Sanitation Inspector')+'</div></div>';
+  h+='<div class="pd-foot">WardPulse — Built by Rydham Rathore • '+(hi?'नागरिक-सत्यापित डेटा पर आधारित रिपोर्ट':'Generated from citizen-verified civic intelligence')+'</div>';
+  $("printDossier").innerHTML=h;
+}
+
+function renderSummary(animate){
+  var el=$("sum"),l=L();
+  $("rep").hidden=true;
+  function draw(){
+    var a=analyze();
+    if(!a.N){lastBrief="";$("printDossier").innerHTML="";el.innerHTML='<div class="card empty"><b>'+esc(tr("noData"))+'</b><p class="meta">'+esc(tr("noDataSub"))+'</p></div>';return}
+    var cls=a.score>=75?"crit":a.score>=50?"hot":"";
+    var h='<div class="card"><div class="q">'+esc(tr("urgTitle"))+'</div><div class="score"><big>'+a.score+'</big><div class="gauge"><b>'+esc(a.band)+' '+esc(tr("urgWord"))+'</b><div class="bar"><i class="'+cls+'" style="width:'+a.score+'%"></i></div></div></div><div class="mute">'+esc(tr("urgNote"))+'</div></div>';
+    h+='<div class="kpis"><div class="kpi"><b>'+a.P.length+'</b><span>'+esc(tr("kpiPosts"))+'</span></div><div class="kpi"><b>'+a.R.length+'</b><span>'+esc(tr("kpiReplies"))+'</span></div><div class="kpi'+(a.breaches?' red':'')+'"><b>'+a.breaches+'</b><span>'+esc(tr("kpiBreach"))+'</span></div></div>';
+    h+='<div class="chips" style="margin:-4px 0 12px"><span class="chip">✓ '+esc(tr("resRate"))+': '+(a.P.length?Math.round(a.res/a.P.length*100)+'%':'–')+'</span>';
+    if(a.photos)h+='<span class="chip">🛰 '+a.photos+' '+esc(tr("photoEvidence"))+'</span>';
+    if(a.verified)h+='<span class="chip" style="border-color:var(--green);color:var(--green)">✓ '+a.verified+' '+esc(tr("verifiedFixes"))+'</span>';
+    h+='</div>';
+
+    if(a.alloc.length){
+      h+='<div class="card"><div class="q">'+esc(tr("allocHdr"))+'</div><div class="mute" style="margin:-4px 0 6px">'+esc(tr("allocSub"))+'</div>';
+      h+='<div class="alloc-bar">'+a.alloc.map(function(x){return '<div class="alloc-seg" style="width:'+x.pct+'%;background:'+T[x.k].col+'" title="'+esc(tr("trkShort")[x.k])+': '+x.pct+'%"></div>'}).join("")+'</div>';
+      h+='<div class="alloc-leg">'+a.alloc.map(function(x){return '<div class="alloc-item"><span class="alloc-dot" style="background:'+T[x.k].col+'"></span><span><b>'+x.pct+'%</b> '+esc(tr("trkShort")[x.k])+'</span></div>'}).join("")+'</div></div>';
+    }
+
+    h+='<div class="card"><div class="q">'+esc(tr("fixesHdr"))+'</div>';
+    a.ranked.forEach(function(x,i){var f=FIX[x.k];
+      h+='<div class="fix"><span class="pill'+(i?'':' am')+'">#'+(i+1)+' · '+x.votes+' '+esc(tr("votesWord"))+' · '+x.resp+' '+esc(tr("srvWord"))+' · '+x.pct+'%</span><b style="margin-top:6px">'+esc(f[l][0])+'</b><span class="meta">'+esc(f[l][1])+'</span><br><span class="save">'+esc(tr("savesPre"))+inr(f.s)+esc(tr("savesSuf"))+'</span></div>'});
+    h+='</div>';
+
+    h+='<div class="card"><div class="q">'+esc(tr("patHdr"))+'</div>';
+    if(a.locL.length){h+='<div class="meta" style="margin-bottom:6px">'+esc(tr("locsLbl"))+'</div><div class="chips">'+a.locL.map(function(loc){return '<span class="chip">📍 '+esc(loc.n)+' ×'+loc.c+(loc.c>1?' · '+esc(tr("hotspot")):'')+'</span>'}).join("")+'</div>'}
+    if(a.srvSignals.length){h+='<div class="meta" style="margin:10px 0 6px">'+esc(tr("srvInsLbl"))+'</div><div class="chips">'+a.srvSignals.map(function(x){return '<span class="chip">📊 '+esc(x.w)+' ×'+x.c+'</span>'}).join("")+'</div>'}
+    h+='<div class="meta" style="margin:10px 0 6px">'+esc(tr("termsLbl"))+'</div>'+(a.wordL.length?'<div class="chips">'+a.wordL.map(function(x){return '<span class="chip">'+esc(x.w)+' ×'+x.c+'</span>'}).join("")+'</div>':'<div class="meta">'+esc(tr("noTerms"))+'</div>')+'</div>';
+
+    h+='<div class="card"><div class="q">'+esc(tr("costHdr"))+'</div><div class="row"><span>'+esc(tr("soFar"))+' ('+a.N+' '+esc(tr("inputs"))+')</span><span class="save">'+inr(a.saveRs)+' · '+a.saveHr.toFixed(1)+' '+esc(tr("hrs"))+'</span></div><div class="row" style="margin-top:6px"><span>'+esc(tr("at1k"))+'</span><span class="save">'+inr(a.proj)+' · '+Math.round(a.projHr)+' '+esc(tr("hrs"))+'</span></div><div class="mute" style="margin-top:8px">'+esc(tr("costNote"))+'</div></div>';
+
+    h+='<button class="btn am" id="prn">📄 '+esc(tr("dossierBtn"))+'</button>';
+    h+='<button class="btn" id="cpy" style="margin-top:8px">'+esc(tr("cpyBtn"))+'</button>';
+    h+='<a class="btn ghost" id="waBrief" target="_blank" rel="noopener" style="margin-top:8px">'+esc(tr("waBriefBtn"))+'</a>';
+    el.innerHTML=h;
+    lastBrief=brief(a);
+    $("waBrief").href="https://wa.me/?text="+encodeURIComponent(lastBrief);
+    buildDossier(a);
+  }
+  if(animate){el.innerHTML='<div class="ai"><b class="dots">'+esc(tr("aiBusy"))+'</b></div>';setTimeout(draw,900)}else draw();
+}
+$("sum").addEventListener("click",function(e){
+  if(e.target.id==="prn"){
+    var a=analyze();if(!a.N)return;
+    buildDossier(a);
+    try{window.print()}catch(err){toast(tr("printErr"))}
+    return;
+  }
+  if(e.target.id!=="cpy"||!lastBrief)return;
+  var fb=function(){var r=$("rep");r.hidden=false;r.value=lastBrief;r.focus();r.select();toast(tr("copyFb"))};
+  try{navigator.clipboard.writeText(lastBrief).then(function(){toast(tr("copied"))},fb)}catch(x){fb()}
+});
+
+/* Tabs */
+document.querySelector("nav").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  var t=b.dataset.t;
+  $("feed").hidden=t!=="feed";$("survey").hidden=t!=="survey";
+  $("t1").setAttribute("aria-selected",t==="feed");$("t2").setAttribute("aria-selected",t==="survey");
+  window.scrollTo(0,0);
+  if(t==="survey")renderSummary(true);
+});
+
+applyLang();
+</script>
+</body>
+</html>

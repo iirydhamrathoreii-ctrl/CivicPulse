@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>CivicPulse</title>
-<meta name="claude:search" content="CivicPulse is an institutional-grade civic governance and municipal intelligence platform for Indian wards. Residents set their ward and colony, post waste issues with privacy-masked geo-timestamped photo watermarks and AES-GCM encrypted pinpoint locations, manage posts, track live SLA accountability timers and Priority Index rankings, toggle between English and Hindi, earn a Ward Champion civic badge, and take four adaptive survey tracks. An executive ROI and Resource Allocation AI engine scores ward urgency, clusters root causes and hotspots, estimates survey cost savings in INR, and generates a 1-page A4 Official Ward Dossier PDF.">
+<meta name="claude:search" content="CivicPulse is a cloud-synced civic governance and municipal intelligence platform for Ward 04, Isri Bazar, Giridih (PIN 825107). Residents post waste issues with privacy-masked geo-timestamped photo watermarks (<150 KB) and AES-GCM encrypted pinpoint locations, edit or delete posts, upvote issues, track live SLA timers and Priority Index rankings, toggle between English and Hindi, earn a Ward Champion badge, and take four adaptive survey tracks synced live via Firebase Realtime Database. An AI engine scores ward urgency, clusters hotspots, estimates survey cost savings in INR, and generates a 1-page A4 Official Ward Dossier PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -18,14 +18,20 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 main{max-width:560px;margin:0 auto;padding:0 16px}
 header{padding:16px 0 10px}
 .hdr-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand-row{display:flex;align-items:center;gap:8px;min-width:0}
 h1{font:800 28px/1 var(--head);margin:0;letter-spacing:-.5px}
 h1 span{color:var(--green)}
 h2{font:600 20px/1.2 var(--head);margin:20px 0 10px}
+.sync-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--greenSoft);color:var(--green);border:1px solid var(--green);white-space:nowrap}
+.sync-pill.err{background:var(--redSoft);color:var(--red);border-color:var(--red)}
+.sync-dot{width:7px;height:7px;border-radius:99px;background:currentColor}
+.sync-pill:not(.err) .sync-dot{animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 .lang-sw{display:inline-flex;background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:3px;gap:2px;flex-shrink:0}
 .lang-sw button{border:0;background:none;color:var(--mute);font-size:13px;font-weight:700;padding:5px 11px;border-radius:99px;line-height:1.1;transition:background .15s,color .15s}
 .lang-sw button.active{background:var(--green);color:var(--onb)}
 .hdr-pills{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
-.badge{display:inline-flex;align-items:center;gap:6px;background:var(--greenSoft);color:var(--green);border:1.5px solid var(--green);border-radius:99px;padding:7px 14px;font-weight:700;font-size:14px;max-width:100%}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--greenSoft);color:var(--green);border:1.5px solid var(--green);border-radius:99px;padding:7px 14px;font-weight:700;font-size:13.5px;max-width:100%}
 .badge span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .champ{display:inline-flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:6px 12px;font-size:12.5px;font-weight:600;line-height:1.3;max-width:100%;font-variant-numeric:tabular-nums}
 .champ.gold{background:var(--amberSoft);border-color:var(--amber);color:#422c00;font-weight:700}
@@ -192,34 +198,31 @@ nav button[aria-selected="true"]{color:var(--green)}
 <main>
 <header>
   <div class="hdr-top">
-    <h1>Civic<span>Pulse</span></h1>
+    <div class="brand-row">
+      <h1>Civic<span>Pulse</span></h1>
+      <span class="sync-pill" id="syncPill"><i class="sync-dot"></i><span id="syncTxt">Cloud Live</span></span>
+    </div>
     <div class="lang-sw" role="group" aria-label="Language toggle">
       <button type="button" id="langEn" class="active">EN</button>
       <button type="button" id="langHi">हिंदी</button>
     </div>
   </div>
   <div class="hdr-pills">
-    <button class="badge" id="badge" aria-label="Set your ward and area" aria-expanded="false">📍 <span id="bl">Select Your Ward &amp; Area · Live</span></button>
+    <div class="badge" id="badge">📍 <span id="bl">Ward 04, Isri Bazar, Giridih (PIN 825107) · Live</span></div>
     <div class="champ" id="champ" aria-live="polite"></div>
   </div>
 </header>
 
 <section id="feed">
-  <div class="card" id="wardBox" hidden>
-    <p class="q" id="locHdr">Set your location</p>
-    <input type="text" id="wNo" maxlength="30" placeholder="Ward number (e.g. 12)" inputmode="text">
-    <input type="text" id="wArea" maxlength="60" placeholder="Colony / area and city">
-    <button class="btn" id="wardSave">Save location</button>
-  </div>
   <div class="card">
     <select id="cat" aria-label="Issue type"></select>
     <input type="text" id="pubLoc" maxlength="80" placeholder="Public Collective Area / Chowk (e.g. Main Market Stretch / Station Road Area)">
     <input type="text" id="secLoc" maxlength="100" placeholder="Exact Incident Landmark (Encrypted · Only Authorized Officials)">
-    <div class="priv-note" id="privNote">🔒 Exact landmark &amp; GPS coordinates are AES-GCM encrypted before saving.</div>
+    <div class="priv-note" id="privNote">🔒 Exact landmark &amp; GPS coordinates are AES-GCM encrypted before saving to cloud.</div>
     <textarea id="txt" maxlength="220" placeholder="What’s the waste problem?"></textarea>
     <div class="comp-row">
       <input type="file" id="photoIn" accept="image/*" hidden>
-      <label for="photoIn" class="photo-pick" id="photoLbl">📷 <span id="photoLblTxt">Add 'Before' photo (Privacy-masked)</span></label>
+      <label for="photoIn" class="photo-pick" id="photoLbl">📷 <span id="photoLblTxt">Add 'Before' photo (GPS-stripped, &lt;150 KB)</span></label>
     </div>
     <div class="photo-prev" id="photoPrev" hidden>
       <img id="photoThumb" alt="Before photo preview">
@@ -261,7 +264,13 @@ nav button[aria-selected="true"]{color:var(--green)}
 <div id="printDossier" aria-hidden="true"></div>
 
 <script>
-var URL_=(location.protocol==="http:"||location.protocol==="https:")?location.href.split("#")[0]:"https://claude.ai/artifact/3EJJogLVHte3ntGrm46AMz";
+var DB="https://civicpulse-26cae-default-rtdb.asia-southeast1.firebasedatabase.app";
+var URL_=(location.protocol==="http:"||location.protocol==="https:")?location.href.split("#")[0]:"https://civicpulse-26cae-default-rtdb.asia-southeast1.firebasedatabase.app";
+var WARD_STATIC={
+  en:"Ward 04, Isri Bazar, Giridih (PIN 825107)",
+  hi:"वार्ड 04, इसरी बाज़ार, गिरिडीह (पिन 825107)"
+};
+
 var CATS=[
   {k:"Missed pickup",hi:"कचरा गाड़ी नहीं आई",t:"pickup"},
   {k:"Overflowing bins",hi:"कूड़ेदान ओवरफ़्लो",t:"bins"},
@@ -276,26 +285,25 @@ var CAT_HI={};CATS.forEach(function(c){CAT_HI[c.k]=c.hi});
 
 var I18N={
 en:{
-  badgeEmpty:"Select Your Ward & Area · Live",badgeAria:"Set your ward and area",wardPre:"Ward ",live:"Live",
-  setLoc:"Set your location",phWard:"Ward number (e.g. 12)",phArea:"Colony / area and city",saveLoc:"Save location",
-  errLoc:"Enter your ward number or area",savedLoc:"Location saved",
+  live:"Live",cloudLive:"Cloud Live",cloudSync:"Syncing...",cloudErr:"Sync Retrying",
   catAria:"Issue type",
   phPubLoc:"Public Collective Area / Chowk (e.g. Main Market Stretch / Station Road Area)",
   phSecLoc:"Exact Incident Landmark (Encrypted · Only Authorized Officials)",
-  privNote:"🔒 Exact landmark & GPS coordinates are AES-GCM encrypted before saving.",
-  pubFallback:"Ward Public Area",
+  privNote:"🔒 Exact landmark & GPS coordinates are AES-GCM encrypted before saving to cloud.",
+  pubFallback:"Ward 04 Public Area",
   phTxt:"What’s the waste problem?",
-  addPhoto:"Add 'Before' photo (Privacy-masked)",chgPhoto:"Change 'Before' photo",remPhoto:"Remove photo",
-  stamping:"Securing GPS & stamping photo...",wmGpsEnc:"Incident GPS Encrypted",auditTag:"CIVICPULSE",
+  addPhoto:"Add 'Before' photo (GPS-stripped, <150 KB)",chgPhoto:"Change 'Before' photo",remPhoto:"Remove photo",
+  stamping:"Stripping EXIF & stamping photo...",wmGpsEnc:"Incident GPS Encrypted",
   beforeLbl:"BEFORE PROOF",afterLbl:"RESOLVED PROOF",
   before:"Before",after:"Resolved",proof:"Privacy-Masked Before & After Proof",
   postBtn:"Post issue",issuesHdr:"Issues in your ward",offLbl:"Officials view (demo: update status & 'After' photo)",
   fAll:"All",noMatch:"No issues in this status",
-  emptyTitle:"No issues posted yet",emptySub:"Be the first to report a waste problem in your ward. Neighbours can upvote it so the biggest problem rises to the top.",
+  loadingCloud:"Connecting to live Ward 04 cloud feed",
+  emptyTitle:"No issues posted yet",emptySub:"Be the first to report a waste problem in Ward 04, Isri Bazar. Neighbours can upvote it in real time.",
   urgent:"Priority #1 · ",shareWa:"Share on WhatsApp",attachAfter:"Attach 'After' photo",chgAfter:"Update 'After' photo",remAfter:"Remove 'After' photo",
   editBtn:"✏️ Edit / Add Photo",editTitle:"Edit issue & photo",saveEdit:"Save changes",cancelEdit:"Cancel",
   editSecHint:"Encrypted — leave blank to keep existing, or enter new landmark",
-  delBtn:"🗑️ Delete",delArm:"Tap again to delete",deleted:"Issue deleted",postUpdated:"Issue updated",
+  delBtn:"🗑️ Delete",delArm:"Tap again to delete",deleted:"Issue deleted from cloud",postUpdated:"Issue updated in cloud",
   encMask:"🔒 Pinpoint Location & Incident GPS Encrypted · Authorized Official Access Only",
   authLbl:"Authorized Official Passcode",unlockBtn:"Unlock",lockBtn:"Lock",
   unlockedOk:"🔓 Authorized Official Access Unlocked",badPass:"Incorrect official passcode",
@@ -303,14 +311,14 @@ en:{
   decLm:"Exact Landmark",decGps:"Pinpoint GPS",openMap:"Open in Maps ↗",noGps:"Not captured (search landmark)",
   slaActive:"⏱ Active · Reported {t} ago",slaBreach:"⚠ SLA Breached · >48h Unresolved",slaRes:"✓ Resolved in {t}",slaDone:"✓ Resolved",
   piLbl:"PI",justNow:"<1m",mAgo:"m",hAgo:"h",dAgo:"d",
-  errTxt:"Add a few more details first",posted:"Issue posted & encrypted",stUpd:"Status updated",photoAdded:"Privacy-masked photo attached",badImg:"Could not load image",storFull:"Storage full — try removing older items",cryptoErr:"Secure encryption unavailable in this browser context",
+  errTxt:"Add a few more details first",posted:"Issue synced to cloud",stUpd:"Status updated in cloud",photoAdded:"GPS-stripped photo attached (<150 KB)",badImg:"Could not load image",cloudErrMsg:"Cloud sync failed — check connection",cryptoErr:"Secure encryption unavailable in this browser context",
   srvHdr:"Govt survey",srvSub:"Pick a topic. Three questions plus one smart follow-up, under a minute.",
   resp1:"response",respN:"responses",allTopics:"← All topics",aiFu:"AI follow-up",
   fuPos:"All your answers were positive, so the AI asks what would improve things further.",
   fuNeg:"Because you chose “{o}”, the AI wants to dig deeper.",
-  subBtn:"Submit survey",srvSaved:"Thank you, response saved",
-  sumHdr:"AI summary for officials",aiBusy:"AI is analysing ward SLA, hotspots & surveys",
-  noData:"No data yet",noDataSub:"The AI summary appears once residents post issues or complete a survey track.",
+  subBtn:"Submit survey",srvSaved:"Thank you, survey saved to cloud",
+  sumHdr:"AI summary for officials",aiBusy:"AI is analysing live cloud SLA, hotspots & surveys",
+  noData:"No cloud data yet",noDataSub:"The AI summary appears once residents post issues or complete a survey track.",
   urgTitle:"Ward Urgency Score",urgWord:"urgency",urgNote:"Blends survey severity, open-issue upvotes, SLA breaches (>48h), backlog size and resolution rate.",
   bands:["Low","Moderate","High","Critical"],
   kpiPosts:"Issues posted",kpiReplies:"Survey replies",kpiBreach:"SLA breached",
@@ -320,7 +328,7 @@ en:{
   patHdr:"Root-cause & hotspot clustering",locsLbl:"Public hotspot areas",hotspot:"repeat hotspot",termsLbl:"Recurring symptoms",srvInsLbl:"Survey root-cause signals",
   decLocHdr:"Authorized pinpoint locations",decMaskNote:"🔒 Exact landmarks and GPS coordinates remain encrypted until Authorized Official Passcode is unlocked above.",
   noTerms:"Not enough repeat words yet. More posts will reveal patterns.",
-  costHdr:"Municipal ROI & survey cost saved",soFar:"So far",inputs:"digital inputs",at1k:"At 1,000 households",hrs:"staff hrs",
+  costHdr:"Municipal ROI & survey cost saved",soFar:"So far",inputs:"cloud inputs",at1k:"At 1,000 households",hrs:"staff hrs",
   costNote:"Benchmark: Manual door-to-door survey (~₹60 & 15 staff mins/household) vs CivicPulse digital capture (~₹2 & 1 min/household).",
   dossierBtn:"Generate Official Ward Dossier (Print / Save PDF)",cpyBtn:"Copy Official Ward Brief",waBriefBtn:"Send brief on WhatsApp",
   copied:"Official brief copied",copyFb:"Select all and copy the brief below",printErr:"Print dialog unavailable on this device — use Copy Brief instead",
@@ -329,30 +337,29 @@ en:{
   repW:"reported",upvW:"upvoted",srvW:"surveyed",actW:"civic actions",
   voteAria:"Upvote, {n} votes",statusAria:"Update status",
   stn:["Open","In progress","Resolved"],
-  waPre:"🚮 Waste problem in ",waOur:"our ward",waAt:" (",waEnd:"):\n“",waVote:"”\nPlease upvote it on CivicPulse so the ward office fixes it sooner: ",
+  waPre:"🚮 Waste problem in ",waAt:" (",waEnd:"):\n“",waVote:"”\nPlease upvote it on CivicPulse so the ward office fixes it sooner: ",
   trkShort:{pickup:"Pickup Logistics",bins:"Bins & Dumping",drains:"Drainage & Flooding",seg:"Segregation"}
 },
 hi:{
-  badgeEmpty:"अपना वार्ड और क्षेत्र चुनें · लाइव",badgeAria:"अपना वार्ड और क्षेत्र सेट करें",wardPre:"वार्ड ",live:"लाइव",
-  setLoc:"अपना स्थान चुनें",phWard:"वार्ड नंबर (जैसे 12)",phArea:"कॉलोनी / क्षेत्र और शहर",saveLoc:"स्थान सेव करें",
-  errLoc:"कृपया अपना वार्ड नंबर या क्षेत्र लिखें",savedLoc:"स्थान सेव हो गया",
+  live:"लाइव",cloudLive:"क्लाउड लाइव",cloudSync:"सिंक हो रहा है...",cloudErr:"पुनः प्रयास...",
   catAria:"समस्या का प्रकार",
   phPubLoc:"सार्वजनिक क्षेत्र / चौक (जैसे: मुख्य बाज़ार / स्टेशन रोड क्षेत्र)",
   phSecLoc:"सटीक घटना स्थल / लैंडमार्क (एन्क्रिप्टेड · केवल अधिकृत अधिकारी हेतु)",
-  privNote:"🔒 सटीक लैंडमार्क और GPS निर्देशांक सेव होने से पहले AES-GCM से एन्क्रिप्ट किए जाते हैं।",
-  pubFallback:"वार्ड सार्वजनिक क्षेत्र",
+  privNote:"🔒 सटीक लैंडमार्क और GPS निर्देशांक क्लाउड में सेव होने से पहले AES-GCM से एन्क्रिप्ट किए जाते हैं।",
+  pubFallback:"वार्ड 04 सार्वजनिक क्षेत्र",
   phTxt:"यहाँ कचरे या सफ़ाई की क्या समस्या है?",
-  addPhoto:"'पहले' की फ़ोटो जोड़ें (गोपनीयता-सुरक्षित)",chgPhoto:"'पहले' की फ़ोटो बदलें",remPhoto:"फ़ोटो हटाएँ",
-  stamping:"GPS सुरक्षित कर फ़ोटो स्टैम्प हो रही है...",wmGpsEnc:"घटना GPS एन्क्रिप्टेड",auditTag:"CIVICPULSE",
+  addPhoto:"'पहले' की फ़ोटो जोड़ें (GPS-मुक्त, <150 KB)",chgPhoto:"'पहले' की फ़ोटो बदलें",remPhoto:"फ़ोटो हटाएँ",
+  stamping:"EXIF हटाकर सुरक्षित फ़ोटो बन रही है...",wmGpsEnc:"घटना GPS एन्क्रिप्टेड",
   beforeLbl:"पहले का प्रमाण",afterLbl:"समाधान प्रमाण",
   before:"पहले",after:"समाधान के बाद",proof:"गोपनीयता-सुरक्षित पहले और बाद का प्रमाण",
   postBtn:"शिकायत पोस्ट करें",issuesHdr:"आपके वार्ड की समस्याएँ",offLbl:"अधिकारी मोड (डेमो: स्थिति बदलें और समाधान फ़ोटो जोड़ें)",
   fAll:"सभी",noMatch:"इस श्रेणी में कोई शिकायत नहीं है",
-  emptyTitle:"अभी कोई शिकायत पोस्ट नहीं हुई है",emptySub:"अपने वार्ड की सफ़ाई समस्या की पहली रिपोर्ट करें। पड़ोसी इसे अपवोट कर सकते हैं ताकि सबसे बड़ी समस्या सबसे ऊपर दिखे।",
+  loadingCloud:"वार्ड 04 के लाइव क्लाउड फ़ीड से जुड़ रहे हैं",
+  emptyTitle:"अभी कोई शिकायत पोस्ट नहीं हुई है",emptySub:"वार्ड 04, इसरी बाज़ार में सफ़ाई समस्या की पहली रिपोर्ट करें। पड़ोसी इसे लाइव अपवोट कर सकते हैं।",
   urgent:"प्राथमिकता #1 · ",shareWa:"WhatsApp पर शेयर करें",attachAfter:"'समाधान' फ़ोटो जोड़ें",chgAfter:"'समाधान' फ़ोटो बदलें",remAfter:"समाधान फ़ोटो हटाएँ",
   editBtn:"✏️ संपादित करें / फ़ोटो जोड़ें",editTitle:"शिकायत और फ़ोटो संपादित करें",saveEdit:"बदलाव सेव करें",cancelEdit:"रद्द करें",
   editSecHint:"एन्क्रिप्टेड — पुराना रखने के लिए खाली छोड़ें, या नया लैंडमार्क लिखें",
-  delBtn:"🗑️ हटाएँ",delArm:"पक्का हटाने के लिए फिर दबाएँ",deleted:"शिकायत हटा दी गई",postUpdated:"शिकायत अपडेट हो गई",
+  delBtn:"🗑️ हटाएँ",delArm:"पक्का हटाने के लिए फिर दबाएँ",deleted:"शिकायत क्लाउड से हट गई",postUpdated:"शिकायत क्लाउड में अपडेट हो गई",
   encMask:"🔒 सटीक स्थान और घटना GPS एन्क्रिप्टेड · केवल अधिकृत अधिकारी हेतु",
   authLbl:"अधिकृत अधिकारी पासकोड",unlockBtn:"अनलॉक करें",lockBtn:"लॉक करें",
   unlockedOk:"🔓 अधिकृत अधिकारी एक्सेस अनलॉक है",badPass:"गलत अधिकारी पासकोड",
@@ -360,14 +367,14 @@ hi:{
   decLm:"सटीक लैंडमार्क",decGps:"सटीक GPS",openMap:"मैप में खोलें ↗",noGps:"कैप्चर नहीं हुआ (लैंडमार्क खोजें)",
   slaActive:"⏱ सक्रिय · {t} पहले दर्ज",slaBreach:"⚠ SLA उल्लंघन · >48 घंटे से लंबित",slaRes:"✓ {t} में हल",slaDone:"✓ हल हो गया",
   piLbl:"PI",justNow:"<1 मिनट",mAgo:" मिनट",hAgo:" घंटे",dAgo:" दिन",
-  errTxt:"कृपया समस्या के बारे में थोड़ा और लिखें",posted:"शिकायत पोस्ट और एन्क्रिप्ट हो गई",stUpd:"स्थिति अपडेट हो गई",photoAdded:"गोपनीयता-सुरक्षित फ़ोटो जुड़ गई",badImg:"फ़ोटो लोड नहीं हो सकी",storFull:"स्टोरेज भर गया है — कुछ पुरानी पोस्ट हटाकर देखें",cryptoErr:"इस ब्राउज़र में एन्क्रिप्शन उपलब्ध नहीं है",
+  errTxt:"कृपया समस्या के बारे में थोड़ा और लिखें",posted:"शिकायत क्लाउड में सेव और एन्क्रिप्ट हो गई",stUpd:"स्थिति क्लाउड में अपडेट हो गई",photoAdded:"गोपनीयता-सुरक्षित फ़ोटो जुड़ गई (<150 KB)",badImg:"फ़ोटो लोड नहीं हो सकी",cloudErrMsg:"क्लाउड सिंक विफल — इंटरनेट कनेक्शन जाँचें",cryptoErr:"इस ब्राउज़र में एन्क्रिप्शन उपलब्ध नहीं है",
   srvHdr:"सरकारी सर्वे",srvSub:"कोई विषय चुनें। 3 सवाल और 1 स्मार्ट फ़ॉलो-अप — एक मिनट से कम में पूरा करें।",
   resp1:"जवाब",respN:"जवाब",allTopics:"← सभी विषय",aiFu:"AI फ़ॉलो-अप",
   fuPos:"आपके सभी जवाब सकारात्मक हैं, इसलिए AI पूछ रहा है कि इसे और बेहतर कैसे बनाया जा सकता है।",
   fuNeg:"क्योंकि आपने “{o}” चुना, इसलिए AI थोड़ा और विस्तार से जानना चाहता है।",
-  subBtn:"सर्वे सबमिट करें",srvSaved:"धन्यवाद, आपका जवाब सेव हो गया",
-  sumHdr:"अधिकारियों के लिए AI सारांश",aiBusy:"AI वार्ड SLA, हॉटस्पॉट और सर्वे का विश्लेषण कर रहा है",
-  noData:"अभी कोई डेटा नहीं है",noDataSub:"जब निवासी कोई शिकायत पोस्ट करेंगे या सर्वे भरेंगे, तो यहाँ AI सारांश दिखेगा।",
+  subBtn:"सर्वे सबमिट करें",srvSaved:"धन्यवाद, सर्वे क्लाउड में सेव हो गया",
+  sumHdr:"अधिकारियों के लिए AI सारांश",aiBusy:"AI लाइव क्लाउड SLA, हॉटस्पॉट और सर्वे का विश्लेषण कर रहा है",
+  noData:"अभी क्लाउड डेटा नहीं है",noDataSub:"जब निवासी कोई शिकायत पोस्ट करेंगे या सर्वे भरेंगे, तो यहाँ AI सारांश दिखेगा।",
   urgTitle:"वार्ड तात्कालिकता स्कोर",urgWord:"गंभीरता",urgNote:"यह स्कोर सर्वे की गंभीरता, अपवोट, SLA उल्लंघन (>48 घंटे), लंबित मामले और समाधान दर को मिलाकर बनता है।",
   bands:["कम","मध्यम","अधिक","गंभीर"],
   kpiPosts:"कुल शिकायतें",kpiReplies:"सर्वे जवाब",kpiBreach:"SLA उल्लंघन",
@@ -377,7 +384,7 @@ hi:{
   patHdr:"मूल कारण और हॉटस्पॉट विश्लेषण",locsLbl:"सार्वजनिक हॉटस्पॉट क्षेत्र",hotspot:"बार-बार होने वाली जगह",termsLbl:"प्रमुख लक्षण / शब्द",srvInsLbl:"सर्वे से मिले मुख्य कारण",
   decLocHdr:"अधिकृत सटीक स्थान और GPS",decMaskNote:"🔒 सटीक लैंडमार्क और GPS निर्देशांक तब तक एन्क्रिप्टेड रहते हैं जब तक ऊपर अधिकृत अधिकारी पासकोड अनलॉक न किया जाए।",
   noTerms:"अभी पर्याप्त दोहराए जाने वाले शब्द नहीं हैं। अधिक पोस्ट से पैटर्न दिखेंगे।",
-  costHdr:"नगर पालिका ROI और सर्वे लागत बचत",soFar:"अब तक",inputs:"डिजिटल इनपुट",at1k:"1,000 घरों के स्तर पर",hrs:"कर्मचारी घंटे",
+  costHdr:"नगर पालिका ROI और सर्वे लागत बचत",soFar:"अब तक",inputs:"क्लाउड इनपुट",at1k:"1,000 घरों के स्तर पर",hrs:"कर्मचारी घंटे",
   costNote:"मानक: घर-घर मैन्युअल सर्वे (~₹60 व 15 मिनट/घर) बनाम CivicPulse डिजिटल रिपोर्टिंग (~₹2 व 1 मिनट/घर)।",
   dossierBtn:"आधिकारिक वार्ड डोज़ियर बनाएँ (प्रिंट / PDF सेव करें)",cpyBtn:"आधिकारिक वार्ड ब्रीफ़ कॉपी करें",waBriefBtn:"WhatsApp पर ब्रीफ़ भेजें",
   copied:"आधिकारिक ब्रीफ़ कॉपी हो गया",copyFb:"नीचे दिए ब्रीफ़ को चुनकर कॉपी करें",printErr:"इस डिवाइस पर प्रिंट उपलब्ध नहीं है — कॉपी ब्रीफ़ का उपयोग करें",
@@ -477,26 +484,23 @@ seg:{
   s:150000}
 };
 
-var KEY="civicpulse-v4";
-var S={ward:{no:"",area:""},posts:[],voted:{},resp:[],nid:1,lang:"en"};
-try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.posts){S=p;S.ward=S.ward||{no:"",area:""};S.resp=S.resp||[];S.voted=S.voted||{};S.lang=S.lang==="hi"?"hi":"en"}}}catch(e){}
+/* Purely in-memory session state — ZERO localStorage / IndexedDB */
+var S={posts:[],voted:{},myPosts:{},mySurveys:0,resp:[],lang:"en"};
+var cloudLoaded=false,cloudErr=false,lastIssuesSig="",lastSurveysSig="";
+
 function L(){return S.lang||"en"}
 function tr(k){return I18N[L()][k]||I18N.en[k]||""}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast(tr("storFull"));return false}}
 function $(i){return document.getElementById(i)}
 function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
 function inr(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
 function toast(m){var t=$("toast");t.textContent=m;t.className="toast on";clearTimeout(toast.h);toast.h=setTimeout(function(){t.className="toast"},2400)}
-function wardName(){
-  var w=S.ward,no=w.no?w.no.replace(/^(ward|वार्ड)\s*/i,""):"";
-  return (no?tr("wardPre")+no:"")+(no&&w.area?", ":"")+w.area;
-}
+function wardName(){return WARD_STATIC[L()]||WARD_STATIC.en}
 function catLabel(c){
   if(L()==="hi")return CAT_HI[c]||c;
   for(var i=0;i<CATS.length;i++)if(CATS[i].hi===c)return CATS[i].k;
   return c;
 }
-function postPubArea(p){return (p.pubArea||p.loc||"").trim()||wardName()||tr("pubFallback")}
+function postPubArea(p){return String(p.pubArea||p.loc||"").trim()||tr("pubFallback")}
 function fmtDur(ms){
   var m=Math.floor(Math.max(0,ms)/60000);
   if(m<1)return tr("justNow");
@@ -518,6 +522,101 @@ function priorityIndex(p){
   if(p.st===2)return -1;
   var hrs=Math.max(0,(Date.now()-p.at)/3600000);
   return Math.round((p.v*10)+Math.min(48,hrs)*0.5+(hrs>=48?20:0)+(p.img?2:0));
+}
+
+/* Firebase Realtime Database REST API */
+async function fbReq(path,method,body){
+  var opts={method:method||"GET"};
+  if(body!==undefined){
+    opts.headers={"Content-Type":"application/json"};
+    opts.body=JSON.stringify(body);
+  }
+  var r=await fetch(DB+path,opts);
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  return r.json();
+}
+function setSyncPill(state){
+  var p=$("syncPill"),t=$("syncTxt");
+  if(state==="err"){p.className="sync-pill err";t.textContent=tr("cloudErr")}
+  else if(state==="sync"){p.className="sync-pill";t.textContent=tr("cloudSync")}
+  else{p.className="sync-pill";t.textContent=tr("cloudLive")}
+}
+function parseIssuesMap(obj){
+  if(!obj||typeof obj!=="object")return [];
+  return Object.keys(obj).map(function(k){
+    var x=obj[k];
+    if(!x||typeof x!=="object")return null;
+    return {
+      id:k,
+      c:String(x.c||"Missed pickup"),
+      pubArea:String(x.pubArea||x.loc||""),
+      encLoc:x.encLoc||null,
+      encPhotoGps:x.encPhotoGps||null,
+      encAfterGps:x.encAfterGps||null,
+      t:String(x.t||""),
+      v:Math.max(0,Number(x.v)||0),
+      at:Number(x.at)||Date.now(),
+      st:Number(x.st)||0,
+      resAt:x.resAt?Number(x.resAt):null,
+      img:x.img||null,
+      geo:x.geo||null,
+      imgAfter:x.imgAfter||null,
+      geoAfter:x.geoAfter||null
+    };
+  }).filter(Boolean);
+}
+function parseSurveysMap(obj){
+  if(!obj||typeof obj!=="object")return [];
+  return Object.keys(obj).map(function(k){
+    var x=obj[k];
+    if(!x||typeof x!=="object")return null;
+    return {id:k,t:String(x.t||"pickup"),a:x.a||[],fq:x.fq||"",fa:x.fa||"",sev:Number(x.sev)||0,at:Number(x.at)||Date.now()};
+  }).filter(Boolean);
+}
+function isListBusy(){
+  if(editingId!==null||armDel!==null)return true;
+  var act=document.activeElement;
+  if(act&&$("list").contains(act)&&(act.tagName==="SELECT"||act.tagName==="INPUT"||act.tagName==="TEXTAREA"))return true;
+  return false;
+}
+var syncInFlight=false;
+async function syncFromCloud(initial){
+  if(syncInFlight)return;
+  syncInFlight=true;
+  if(initial)setSyncPill("sync");
+  try{
+    var res=await Promise.all([fbReq("/issues.json"),fbReq("/surveys.json")]);
+    var iSig=JSON.stringify(res[0]||{});
+    var sSig=JSON.stringify(res[1]||{});
+    cloudLoaded=true;cloudErr=false;
+    setSyncPill("live");
+    var iChanged=iSig!==lastIssuesSig;
+    var sChanged=sSig!==lastSurveysSig;
+    if(iChanged){
+      lastIssuesSig=iSig;
+      S.posts=parseIssuesMap(res[0]);
+      if(officialKey)await refreshDecCache();
+      if(!isListBusy())renderFeed();
+      renderChamp();
+    }else if(initial){
+      renderFeed();
+    }
+    if(sChanged){
+      lastSurveysSig=sSig;
+      S.resp=parseSurveysMap(res[1]);
+      if(!U.t)renderSurvey();
+      renderChamp();
+    }
+    if((iChanged||sChanged||initial)&&!$("survey").hidden){
+      renderSummary(false);
+    }
+  }catch(e){
+    cloudLoaded=true;cloudErr=true;
+    setSyncPill("err");
+    if(initial)renderFeed();
+  }finally{
+    syncInFlight=false;
+  }
 }
 
 /* Web Crypto AES-GCM Engine (Zero-Hint Official Access) */
@@ -605,11 +704,8 @@ async function tryUnlock(pass){
   }catch(e){toast(tr("cryptoErr"));return false}
 }
 function lockOfficial(){
-  officialKey=null;
-  decCache={};
-  renderAuthPanels();
-  renderFeed();
-  renderSummary(false);
+  officialKey=null;decCache={};
+  renderAuthPanels();renderFeed();renderSummary(false);
   toast(tr("lockedMsg"));
 }
 function mapUrlFor(dec,p){
@@ -617,7 +713,7 @@ function mapUrlFor(dec,p){
     return "https://maps.google.com/?q="+dec.lat.toFixed(6)+","+dec.lng.toFixed(6);
   }
   if(dec&&dec.lm){
-    return "https://maps.google.com/?q="+encodeURIComponent(dec.lm+", "+postPubArea(p)+(wardName()?", "+wardName():""));
+    return "https://maps.google.com/?q="+encodeURIComponent(dec.lm+", "+postPubArea(p)+", "+wardName());
   }
   return "";
 }
@@ -648,9 +744,7 @@ async function handleAuthInteraction(e){
   go.disabled=false;
   if(ok){
     inp.value="";
-    renderAuthPanels();
-    renderFeed();
-    renderSummary(false);
+    renderAuthPanels();renderFeed();renderSummary(false);
     toast(tr("unlockedMsg"));
   }else{
     inp.value="";inp.focus();
@@ -669,13 +763,13 @@ $("sumAuthHost").addEventListener("click",handleAuthInteraction);
   });
 });
 
-/* Geolocation & Privacy-Masked Forensic Photo Watermark */
+/* Geolocation & EXIF-Stripped <150KB Canvas Compression + Privacy-Masked Watermark */
 var geoCache=null,pendingImg=null,pendingGeoRaw=null,pendingGeoMeta=null;
 function getGeo(cb){
   if(geoCache&&(Date.now()-geoCache.ts)<120000){cb(geoCache);return}
   if(!navigator.geolocation){cb(null);return}
   var done=false;
-  var timer=setTimeout(function(){if(!done){done=true;cb(geoCache||null)}},2500);
+  var timer=setTimeout(function(){if(!done){done=true;cb(geoCache||null)}},2400);
   try{
     navigator.geolocation.getCurrentPosition(
       function(pos){
@@ -684,7 +778,7 @@ function getGeo(cb){
         cb(geoCache);
       },
       function(){if(!done){done=true;clearTimeout(timer);cb(geoCache||null)}},
-      {enableHighAccuracy:true,timeout:2300,maximumAge:60000}
+      {enableHighAccuracy:true,timeout:2200,maximumAge:60000}
     );
   }catch(e){if(!done){done=true;clearTimeout(timer);cb(null)}}
 }
@@ -699,44 +793,53 @@ function stampPhoto(file,kind,pubAreaLabel,cb){
   var url=URL.createObjectURL(file),im=new Image(),imgReady=false,geoDone=false,geoRes=null;
   function renderStamp(){
     if(!imgReady||!geoDone)return;
-    var maxW=540,maxH=600,w=im.width,h=im.height;
-    var sc=Math.min(1,maxW/w,maxH/h);
-    w=Math.max(360,Math.round(w*sc));
-    h=Math.round(im.height*(w/im.width));
-    if(h>maxH){h=maxH;w=Math.max(320,Math.round(im.width*(h/im.height)))}
-    var cv=document.createElement("canvas");cv.width=w;cv.height=h;
-    var ctx=cv.getContext("2d");
-    ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);
-    ctx.drawImage(im,0,0,w,h);
-    URL.revokeObjectURL(url);
-
-    var barH=Math.max(46,Math.round(w*0.115));
-    var f1=Math.max(11,Math.round(barH*0.27));
-    var f2=Math.max(10,Math.round(barH*0.23));
-    ctx.fillStyle="rgba(11, 23, 18, 0.88)";
-    ctx.fillRect(0,h-barH,w,barH);
-    ctx.fillStyle=kind==="after"?"#4fc79b":"#f0a202";
-    ctx.fillRect(0,h-barH,w,2.5);
-
     var now=new Date();
     var dt=now.toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
     var auditId="CP-"+((now.getTime()>>>0).toString(16).slice(-4).toUpperCase());
-    var areaTxt=(pubAreaLabel||"").trim()||wardName()||tr("pubFallback");
+    var areaTxt=(pubAreaLabel||"").trim()||wardName();
     var tag=kind==="after"?tr("afterLbl"):tr("beforeLbl");
 
-    ctx.textBaseline="middle";
-    ctx.fillStyle="#ffffff";
-    ctx.font="700 "+f1+"px system-ui, -apple-system, sans-serif";
-    var l1=fitCanvasText(ctx,"📍 "+areaTxt+"  •  "+tag,w-20);
-    ctx.fillText(l1,10,h-barH+Math.round(barH*0.33));
+    function buildCanvas(maxW,maxH,qual){
+      var w=im.width,h=im.height;
+      var sc=Math.min(1,maxW/w,maxH/h);
+      w=Math.max(280,Math.round(w*sc));
+      h=Math.round(im.height*(w/im.width));
+      if(h>maxH){h=maxH;w=Math.max(260,Math.round(im.width*(h/im.height)))}
+      var cv=document.createElement("canvas");cv.width=w;cv.height=h;
+      var ctx=cv.getContext("2d");
+      ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);
+      ctx.drawImage(im,0,0,w,h);
 
-    ctx.fillStyle="#dbe3df";
-    ctx.font="600 "+f2+"px system-ui, -apple-system, sans-serif";
-    var l2=fitCanvasText(ctx,"🔒 "+tr("wmGpsEnc")+"  |  "+dt+"  |  "+auditId,w-20);
-    ctx.fillText(l2,10,h-barH+Math.round(barH*0.72));
+      var barH=Math.max(42,Math.round(w*0.115));
+      var f1=Math.max(10.5,Math.round(barH*0.27));
+      var f2=Math.max(9.5,Math.round(barH*0.23));
+      ctx.fillStyle="rgba(11, 23, 18, 0.88)";
+      ctx.fillRect(0,h-barH,w,barH);
+      ctx.fillStyle=kind==="after"?"#4fc79b":"#f0a202";
+      ctx.fillRect(0,h-barH,w,2.5);
 
+      ctx.textBaseline="middle";
+      ctx.fillStyle="#ffffff";
+      ctx.font="700 "+f1+"px system-ui, -apple-system, sans-serif";
+      ctx.fillText(fitCanvasText(ctx,"📍 "+areaTxt+"  •  "+tag,w-20),10,h-barH+Math.round(barH*0.33));
+
+      ctx.fillStyle="#dbe3df";
+      ctx.font="600 "+f2+"px system-ui, -apple-system, sans-serif";
+      ctx.fillText(fitCanvasText(ctx,"🔒 "+tr("wmGpsEnc")+"  |  "+dt+"  |  "+auditId,w-20),10,h-barH+Math.round(barH*0.72));
+      return cv.toDataURL("image/jpeg",qual);
+    }
+
+    var attempts=[
+      [520,560,0.66],[520,560,0.50],[460,500,0.44],[400,440,0.38],[340,380,0.34]
+    ];
+    var dataUrl="";
+    for(var i=0;i<attempts.length;i++){
+      dataUrl=buildCanvas(attempts[i][0],attempts[i][1],attempts[i][2]);
+      if(dataUrl.length<=145000)break;
+    }
+    URL.revokeObjectURL(url);
     var rawGps=(geoRes&&typeof geoRes.lat==="number")?{lat:geoRes.lat,lng:geoRes.lng,acc:geoRes.acc}:null;
-    cb(cv.toDataURL("image/jpeg",0.66),rawGps,{area:areaTxt,at:dt,id:auditId});
+    cb(dataUrl,rawGps,{area:areaTxt,at:dt,id:auditId});
   }
   im.onload=function(){imgReady=true;renderStamp()};
   im.onerror=function(){URL.revokeObjectURL(url);toast(tr("badImg"))};
@@ -781,10 +884,9 @@ document.addEventListener("keydown",function(e){
 
 /* Civic Champion Progress Badge */
 function renderChamp(){
-  var rep=S.posts.length;
-  var own={};S.posts.forEach(function(p){own[p.id]=1});
-  var upv=Object.keys(S.voted).filter(function(id){return !own[id]}).length;
-  var srv=S.resp.length;
+  var rep=Object.keys(S.myPosts).length;
+  var upv=Object.keys(S.voted).filter(function(id){return !S.myPosts[id]}).length;
+  var srv=S.mySurveys;
   var tot=rep+upv+srv;
   var el=$("champ");
   var stats=rep+" "+tr("repW")+" · "+upv+" "+tr("upvW")+" · "+srv+" "+tr("srvW");
@@ -799,19 +901,13 @@ function renderChamp(){
 
 /* Ward badge & static translations */
 function renderWard(){
-  var n=wardName();
-  $("bl").textContent=n?n+" · "+tr("live"):tr("badgeEmpty");
-  $("badge").setAttribute("aria-label",tr("badgeAria"));
+  $("bl").textContent=wardName()+" · "+tr("live");
 }
 function applyLang(){
   var hi=L()==="hi";
   document.documentElement.lang=hi?"hi":"en";
   $("langEn").classList.toggle("active",!hi);
   $("langHi").classList.toggle("active",hi);
-  $("locHdr").textContent=tr("setLoc");
-  $("wNo").placeholder=tr("phWard");
-  $("wArea").placeholder=tr("phArea");
-  $("wardSave").textContent=tr("saveLoc");
   var prevCat=$("cat").value;
   $("cat").innerHTML=CATS.map(function(c){return '<option value="'+esc(c.k)+'">'+esc(hi?c.hi:c.k)+'</option>'}).join("");
   if(prevCat)$("cat").value=prevCat;
@@ -830,32 +926,20 @@ function applyLang(){
   $("sumHdr").textContent=tr("sumHdr");
   $("t1Lbl").textContent=tr("tabFeed");
   $("t2Lbl").textContent=tr("tabSrv");
+  setSyncPill(cloudErr?"err":"live");
   renderWard();renderChamp();renderPreview();renderAuthPanels();renderFeed();renderSurvey();renderSummary(false);
 }
-$("langEn").onclick=function(){if(S.lang!=="en"){S.lang="en";save();applyLang()}};
-$("langHi").onclick=function(){if(S.lang!=="hi"){S.lang="hi";save();applyLang()}};
-
-$("badge").onclick=function(){
-  var b=$("wardBox");b.hidden=!b.hidden;
-  $("badge").setAttribute("aria-expanded",String(!b.hidden));
-  if(!b.hidden){$("wNo").value=S.ward.no;$("wArea").value=S.ward.area;$("wNo").focus()}
-};
-function saveWard(){
-  var no=$("wNo").value.trim(),ar=$("wArea").value.trim();
-  if(!no&&!ar){toast(tr("errLoc"));return}
-  S.ward={no:no,area:ar};save();renderWard();$("wardBox").hidden=true;$("badge").setAttribute("aria-expanded","false");toast(tr("savedLoc"));
-}
-$("wardSave").onclick=saveWard;
-["wNo","wArea"].forEach(function(id){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();saveWard()}})});
+$("langEn").onclick=function(){if(S.lang!=="en"){S.lang="en";applyLang()}};
+$("langHi").onclick=function(){if(S.lang!=="hi"){S.lang="hi";applyLang()}};
 
 /* Feed, Filter, Post Management (Edit/Add Photo & Delete) */
 var filterSt="all",armDel=null,editingId=null,editDraft=null;
 function waLink(p){
-  var wn=wardName()||tr("waOur"),area=postPubArea(p);
+  var wn=wardName(),area=postPubArea(p);
   var m=tr("waPre")+wn+tr("waAt")+catLabel(p.c)+" · "+area+tr("waEnd")+p.t+tr("waVote")+URL_;
   return "https://wa.me/?text="+encodeURIComponent(m);
 }
-function find(id){return S.posts.filter(function(x){return x.id===id})[0]}
+function find(id){return S.posts.filter(function(x){return String(x.id)===String(id)})[0]}
 function sortByPriority(posts){
   return posts.slice().sort(function(a,b){
     if((a.st===2)!==(b.st===2))return (a.st===2)-(b.st===2);
@@ -896,11 +980,14 @@ function startEdit(id){
   var box=document.querySelector('[data-editbox="'+id+'"] .ed-cat');
   if(box)box.focus();
 }
-function cancelEdit(){
-  editingId=null;editDraft=null;renderFeed();
-}
+function cancelEdit(){editingId=null;editDraft=null;renderFeed()}
+
 function renderFeed(flashId){
   renderFilters();
+  if(!cloudLoaded&&!S.posts.length){
+    $("list").innerHTML='<div class="card empty"><b class="dots">'+esc(tr("loadingCloud"))+'</b></div>';
+    return;
+  }
   var off=$("off").checked,stn=tr("stn"),hi=L()==="hi";
   var allSorted=sortByPriority(S.posts);
   var sorted=filterSt==="all"?allSorted:allSorted.filter(function(p){return p.st===filterSt});
@@ -908,7 +995,7 @@ function renderFeed(flashId){
   if(!sorted.length){$("list").innerHTML='<div class="card empty"><b>'+esc(tr("noMatch"))+'</b></div>';return}
   var topOpenId=allSorted[0]&&allSorted[0].st!==2?allSorted[0].id:null;
   $("list").innerHTML=sorted.map(function(p){
-    var first=p.id===topOpenId;
+    var first=String(p.id)===String(topOpenId);
     var sla=slaInfo(p),pi=priorityIndex(p),pub=postPubArea(p);
     var dec=officialKey?decCache[p.id]:null;
     var imgsHtml="";
@@ -936,38 +1023,38 @@ function renderFeed(flashId){
     }else{
       privHtml='<div class="lock-pill">'+esc(tr("encMask"))+'</div>';
     }
-    var armed=armDel===p.id;
+    var armed=String(armDel)===String(p.id);
     var actHtml='<div class="post-actions">'+
       '<a class="act-btn wa" target="_blank" rel="noopener" href="'+waLink(p)+'">'+esc(tr("shareWa"))+'</a>'+
-      '<button type="button" class="act-btn ed-open" data-id="'+p.id+'">'+esc(tr("editBtn"))+'</button>'+
-      '<button type="button" class="act-btn del'+(armed?' arm':'')+'" data-del="'+p.id+'">'+esc(armed?tr("delArm"):tr("delBtn"))+'</button>'+
+      '<button type="button" class="act-btn ed-open" data-id="'+esc(p.id)+'">'+esc(tr("editBtn"))+'</button>'+
+      '<button type="button" class="act-btn del'+(armed?' arm':'')+'" data-del="'+esc(p.id)+'">'+esc(armed?tr("delArm"):tr("delBtn"))+'</button>'+
       '</div>';
 
     var editHtml="";
-    if(editingId===p.id&&editDraft){
-      editHtml='<div class="edit-panel" data-editbox="'+p.id+'">'+
+    if(String(editingId)===String(p.id)&&editDraft){
+      editHtml='<div class="edit-panel" data-editbox="'+esc(p.id)+'">'+
         '<p class="q">'+esc(tr("editTitle"))+'</p>'+
         '<select class="ed-cat" aria-label="'+esc(tr("catAria"))+'">'+CATS.map(function(c){return '<option value="'+esc(c.k)+'"'+(c.k===editDraft.c?' selected':'')+'>'+esc(hi?c.hi:c.k)+'</option>'}).join("")+'</select>'+
         '<input type="text" class="ed-pub" maxlength="80" value="'+esc(editDraft.pubArea)+'" placeholder="'+esc(tr("phPubLoc"))+'">'+
         '<input type="text" class="ed-sec" maxlength="100" value="'+esc(editDraft.secLm)+'" placeholder="'+esc(officialKey?tr("phSecLoc"):tr("editSecHint"))+'">'+
         '<textarea class="ed-txt" maxlength="220" placeholder="'+esc(tr("phTxt"))+'">'+esc(editDraft.t)+'</textarea>'+
-        '<div class="comp-row"><label class="photo-pick">📷 <span>'+esc(editDraft.img?tr("chgPhoto"):tr("addPhoto"))+'</span><input type="file" class="ed-photo" data-id="'+p.id+'" accept="image/*" hidden></label></div>'+
+        '<div class="comp-row"><label class="photo-pick">📷 <span>'+esc(editDraft.img?tr("chgPhoto"):tr("addPhoto"))+'</span><input type="file" class="ed-photo" data-id="'+esc(p.id)+'" accept="image/*" hidden></label></div>'+
         (editDraft.img?'<div class="photo-prev"><img src="'+editDraft.img+'" alt="'+esc(tr("before"))+'"><span class="pbadge">'+esc(tr("before"))+'</span><button type="button" class="pdel ed-rm-img" aria-label="'+esc(tr("remPhoto"))+'">✕</button></div>':'')+
-        '<div class="edit-btns"><button type="button" class="btn sm ed-save" data-id="'+p.id+'">'+esc(tr("saveEdit"))+'</button><button type="button" class="btn sm ghost ed-cancel">'+esc(tr("cancelEdit"))+'</button></div>'+
+        '<div class="edit-btns"><button type="button" class="btn sm ed-save" data-id="'+esc(p.id)+'">'+esc(tr("saveEdit"))+'</button><button type="button" class="btn sm ghost ed-cancel">'+esc(tr("cancelEdit"))+'</button></div>'+
         '</div>';
     }
 
     var offHtml="";
     if(off){
-      offHtml='<div class="off-ctrl"><div class="off-row"><select class="stsel" data-id="'+p.id+'" aria-label="'+esc(tr("statusAria"))+'">'+stn.map(function(s,k){return '<option value="'+k+'"'+(k===p.st?' selected':'')+'>'+esc(s)+'</option>'}).join("")+'</select>'+
-      '<label class="after-pick'+(p.st===2&&!p.imgAfter?' need':'')+'">📷 '+esc(p.imgAfter?tr("chgAfter"):tr("attachAfter"))+'<input type="file" class="after-in" data-id="'+p.id+'" accept="image/*" hidden></label>'+
-      (p.imgAfter?'<button type="button" class="link rem-after" data-id="'+p.id+'" style="font-size:13px;color:var(--red)">'+esc(tr("remAfter"))+'</button>':'')+
+      offHtml='<div class="off-ctrl"><div class="off-row"><select class="stsel" data-id="'+esc(p.id)+'" aria-label="'+esc(tr("statusAria"))+'">'+stn.map(function(s,k){return '<option value="'+k+'"'+(k===p.st?' selected':'')+'>'+esc(s)+'</option>'}).join("")+'</select>'+
+      '<label class="after-pick'+(p.st===2&&!p.imgAfter?' need':'')+'">📷 '+esc(p.imgAfter?tr("chgAfter"):tr("attachAfter"))+'<input type="file" class="after-in" data-id="'+esc(p.id)+'" accept="image/*" hidden></label>'+
+      (p.imgAfter?'<button type="button" class="link rem-after" data-id="'+esc(p.id)+'" style="font-size:13px;color:var(--red)">'+esc(tr("remAfter"))+'</button>':'')+
       '</div></div>';
     }
-    return '<article class="card post'+(first?' top':'')+(sla.breach?' breach-card':'')+(p.st===2?' done':'')+(p.id===flashId?' flash':'')+'">'+
-    '<button class="vote" data-id="'+p.id+'" aria-pressed="'+!!S.voted[p.id]+'" aria-label="'+esc(tr("voteAria").replace("{n}",p.v))+'"><small>▲</small>'+p.v+'</button>'+
+    return '<article class="card post'+(first?' top':'')+(sla.breach?' breach-card':'')+(p.st===2?' done':'')+(String(p.id)===String(flashId)?' flash':'')+'">'+
+    '<button class="vote" data-id="'+esc(p.id)+'" aria-pressed="'+!!S.voted[p.id]+'" aria-label="'+esc(tr("voteAria").replace("{n}",p.v))+'"><small>▲</small>'+p.v+'</button>'+
     '<div><span class="tag">'+(first?esc(tr("urgent")):'')+esc(catLabel(p.c))+'</span><span class="st s'+p.st+'">'+esc(stn[p.st])+'</span>'+
-    '<div class="sla-row"><span class="sla '+sla.cls+'" data-sla="'+p.id+'">'+esc(sla.txt)+'</span>'+(pi>=0?'<span class="pi-pill">'+esc(tr("piLbl"))+' '+pi+'</span>':'')+'</div>'+
+    '<div class="sla-row"><span class="sla '+sla.cls+'" data-sla="'+esc(p.id)+'">'+esc(sla.txt)+'</span>'+(pi>=0?'<span class="pi-pill">'+esc(tr("piLbl"))+' '+pi+'</span>':'')+'</div>'+
     '<p>'+esc(p.t)+'</p>'+
     imgsHtml+
     '<div class="meta">📍 '+esc(pub)+' · '+new Date(p.at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+'</div>'+
@@ -977,6 +1064,7 @@ function renderFeed(flashId){
     offHtml+
     '</div></article>'}).join("");
 }
+
 setInterval(function(){
   if($("feed").hidden||!S.posts.length)return;
   S.posts.forEach(function(p){
@@ -1003,8 +1091,8 @@ $("list").addEventListener("click",async function(e){
   var im=e.target.closest(".pimg");if(im){openLb(im.src,im.alt,im.dataset.cap,im);return}
   var edOpen=e.target.closest(".ed-open");
   if(edOpen){
-    var eid=+edOpen.dataset.id;
-    if(editingId===eid)cancelEdit();else startEdit(eid);
+    var eid=edOpen.dataset.id;
+    if(String(editingId)===String(eid))cancelEdit();else startEdit(eid);
     return;
   }
   if(e.target.closest(".ed-cancel")){cancelEdit();return}
@@ -1016,69 +1104,109 @@ $("list").addEventListener("click",async function(e){
   var edSave=e.target.closest(".ed-save");
   if(edSave){
     var box=edSave.closest("[data-editbox]");syncEditInputs(box);
-    var p=find(+edSave.dataset.id);if(!p)return;
+    var p=find(edSave.dataset.id);if(!p)return;
     var newT=editDraft.t.trim();
     if(newT.length<8){toast(tr("errTxt"));return}
-    edSave.disabled=true;
+    edSave.disabled=true;setSyncPill("sync");
     try{
-      p.c=editDraft.c;
-      p.pubArea=editDraft.pubArea.trim();
-      p.t=newT;
+      var patch={c:editDraft.c,pubArea:editDraft.pubArea.trim(),t:newT};
       if(editDraft.imgChanged){
-        if(editDraft.img){p.img=editDraft.img;p.geo=editDraft.geo}
-        else{delete p.img;delete p.geo;delete p.encPhotoGps}
+        if(editDraft.img){patch.img=editDraft.img;patch.geo=editDraft.geo}
+        else{patch.img=null;patch.geo=null;patch.encPhotoGps=null}
       }
       var lmIn=editDraft.secLm.trim();
       if(officialKey){
         var prevDec=decCache[p.id]||{};
-        var finalLm=lmIn;
         var finalLat=editDraft.rawGps?editDraft.rawGps.lat:(editDraft.imgChanged&&!editDraft.img?null:(typeof prevDec.lat==="number"?prevDec.lat:null));
         var finalLng=editDraft.rawGps?editDraft.rawGps.lng:(editDraft.imgChanged&&!editDraft.img?null:(typeof prevDec.lng==="number"?prevDec.lng:null));
-        p.encLoc=await sealObj({lm:finalLm,lat:finalLat,lng:finalLng});
-        delete p.encPhotoGps;
+        patch.encLoc=await sealObj({lm:lmIn,lat:finalLat,lng:finalLng});
+        patch.encPhotoGps=null;
       }else{
         if(lmIn){
           var gpsUse=editDraft.rawGps||(geoCache&&typeof geoCache.lat==="number"?{lat:geoCache.lat,lng:geoCache.lng,acc:geoCache.acc}:null);
-          p.encLoc=await sealObj({lm:lmIn,lat:gpsUse?gpsUse.lat:null,lng:gpsUse?gpsUse.lng:null});
-          delete p.encPhotoGps;
+          patch.encLoc=await sealObj({lm:lmIn,lat:gpsUse?gpsUse.lat:null,lng:gpsUse?gpsUse.lng:null});
+          patch.encPhotoGps=null;
         }else if(editDraft.rawGps){
-          p.encPhotoGps=await sealObj(editDraft.rawGps);
+          patch.encPhotoGps=await sealObj(editDraft.rawGps);
         }
       }
-      if(save()){
-        if(officialKey)await refreshDecCache();
-        editingId=null;editDraft=null;
-        renderFeed(p.id);renderSummary(false);toast(tr("postUpdated"));
-      }
-    }catch(err){toast(tr("cryptoErr"))}
+      await fbReq("/issues/"+encodeURIComponent(p.id)+".json","PATCH",patch);
+      Object.keys(patch).forEach(function(k){
+        if(patch[k]===null)delete p[k];else p[k]=patch[k];
+      });
+      if(officialKey)await refreshDecCache();
+      editingId=null;editDraft=null;
+      setSyncPill("live");
+      renderFeed(p.id);renderSummary(false);toast(tr("postUpdated"));
+      syncFromCloud(false);
+    }catch(err){setSyncPill("err");toast(tr("cloudErrMsg"))}
     finally{edSave.disabled=false}
     return;
   }
   var rm=e.target.closest(".rem-after");
-  if(rm){var rp=find(+rm.dataset.id);if(rp){delete rp.imgAfter;delete rp.geoAfter;delete rp.encAfterGps;if(officialKey)await refreshDecCache();save();renderFeed(rp.id);renderSummary(false)}return}
+  if(rm){
+    var rp=find(rm.dataset.id);if(!rp)return;
+    setSyncPill("sync");
+    try{
+      await fbReq("/issues/"+encodeURIComponent(rp.id)+".json","PATCH",{imgAfter:null,geoAfter:null,encAfterGps:null});
+      delete rp.imgAfter;delete rp.geoAfter;delete rp.encAfterGps;
+      if(officialKey)await refreshDecCache();
+      setSyncPill("live");renderFeed(rp.id);renderSummary(false);
+      syncFromCloud(false);
+    }catch(err){setSyncPill("err");toast(tr("cloudErrMsg"))}
+    return;
+  }
   var dl=e.target.closest(".act-btn.del");
   if(dl){
-    var did=+dl.dataset.del;
-    if(armDel!==did){armDel=did;renderFeed();return}
-    S.posts=S.posts.filter(function(x){return x.id!==did});
-    delete S.voted[did];delete decCache[did];if(editingId===did){editingId=null;editDraft=null}
-    armDel=null;save();renderFeed();renderChamp();renderSummary(false);toast(tr("deleted"));return;
+    var did=dl.dataset.del;
+    if(String(armDel)!==String(did)){armDel=did;renderFeed();return}
+    setSyncPill("sync");
+    try{
+      await fbReq("/issues/"+encodeURIComponent(did)+".json","DELETE");
+      S.posts=S.posts.filter(function(x){return String(x.id)!==String(did)});
+      delete S.voted[did];delete S.myPosts[did];delete decCache[did];
+      if(String(editingId)===String(did)){editingId=null;editDraft=null}
+      armDel=null;setSyncPill("live");
+      renderFeed();renderChamp();renderSummary(false);toast(tr("deleted"));
+      syncFromCloud(false);
+    }catch(err){armDel=null;setSyncPill("err");renderFeed();toast(tr("cloudErrMsg"))}
+    return;
   }
   var b=e.target.closest(".vote");if(!b)return;
-  var id=+b.dataset.id,p=find(id);
-  if(S.voted[id]){delete S.voted[id];p.v--}else{S.voted[id]=1;p.v++}
-  save();renderFeed(id);renderChamp();
+  var id=b.dataset.id,p=find(id);if(!p)return;
+  var delta=S.voted[id]?-1:1;
+  if(delta===1)S.voted[id]=1;else delete S.voted[id];
+  p.v=Math.max(0,p.v+delta);
+  renderFeed(id);renderChamp();
+  try{
+    var cur=await fbReq("/issues/"+encodeURIComponent(id)+"/v.json");
+    var next=Math.max(0,(Number(cur)||0)+delta);
+    await fbReq("/issues/"+encodeURIComponent(id)+"/v.json","PUT",next);
+    p.v=next;renderFeed(id);
+    syncFromCloud(false);
+  }catch(err){
+    if(delta===1)delete S.voted[id];else S.voted[id]=1;
+    p.v=Math.max(0,p.v-delta);
+    renderFeed(id);renderChamp();
+    setSyncPill("err");toast(tr("cloudErrMsg"));
+  }
 });
 $("list").addEventListener("keydown",function(e){
   if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("pimg")){e.preventDefault();openLb(e.target.src,e.target.alt,e.target.dataset.cap,e.target)}
 });
-$("list").addEventListener("change",function(e){
+$("list").addEventListener("change",async function(e){
   var s=e.target.closest(".stsel");
   if(s){
-    var sp=find(+s.dataset.id);
-    sp.st=+s.value;
-    if(sp.st===2)sp.resAt=Date.now();else delete sp.resAt;
-    armDel=null;save();renderFeed();renderSummary(false);toast(tr("stUpd"));return;
+    var sp=find(s.dataset.id);if(!sp)return;
+    var nv=+s.value,nRes=nv===2?Date.now():null;
+    setSyncPill("sync");
+    try{
+      await fbReq("/issues/"+encodeURIComponent(sp.id)+".json","PATCH",{st:nv,resAt:nRes});
+      sp.st=nv;if(nRes)sp.resAt=nRes;else delete sp.resAt;
+      armDel=null;setSyncPill("live");renderFeed();renderSummary(false);toast(tr("stUpd"));
+      syncFromCloud(false);
+    }catch(err){setSyncPill("err");renderFeed();toast(tr("cloudErrMsg"))}
+    return;
   }
   var edPh=e.target.closest(".ed-photo");
   if(edPh&&edPh.files&&edPh.files[0]){
@@ -1091,15 +1219,21 @@ $("list").addEventListener("change",function(e){
   }
   var af=e.target.closest(".after-in");
   if(af&&af.files&&af.files[0]){
-    var id=+af.dataset.id,p=find(id);
+    var id=af.dataset.id,p=find(id);if(!p)return;
     stampPhoto(af.files[0],"after",postPubArea(p),async function(d,rawGps,meta){
-      p.imgAfter=d;p.geoAfter=meta;
-      if(rawGps)p.encAfterGps=await sealObj(rawGps);
-      if(p.st!==2){p.st=2;p.resAt=Date.now()}
-      if(save()){
+      setSyncPill("sync");
+      try{
+        var patch={imgAfter:d,geoAfter:meta};
+        if(rawGps)patch.encAfterGps=await sealObj(rawGps);
+        if(p.st!==2){patch.st=2;patch.resAt=Date.now()}
+        await fbReq("/issues/"+encodeURIComponent(p.id)+".json","PATCH",patch);
+        p.imgAfter=d;p.geoAfter=meta;
+        if(patch.encAfterGps)p.encAfterGps=patch.encAfterGps;
+        if(patch.st===2){p.st=2;p.resAt=patch.resAt}
         if(officialKey)await refreshDecCache();
-        renderFeed(id);renderSummary(false);toast(tr("photoAdded"));
-      }
+        setSyncPill("live");renderFeed(id);renderSummary(false);toast(tr("photoAdded"));
+        syncFromCloud(false);
+      }catch(err){setSyncPill("err");toast(tr("cloudErrMsg"))}
     });
   }
 });
@@ -1108,7 +1242,7 @@ $("off").onchange=function(){armDel=null;renderAuthPanels();renderFeed()};
 $("postBtn").onclick=async function(){
   var t=$("txt").value.trim();
   if(t.length<8){toast(tr("errTxt"));return}
-  var btn=$("postBtn");btn.disabled=true;
+  var btn=$("postBtn");btn.disabled=true;setSyncPill("sync");
   try{
     var pub=$("pubLoc").value.trim();
     var sec=$("secLoc").value.trim();
@@ -1128,20 +1262,22 @@ $("postBtn").onclick=async function(){
       });
     }
     var encLoc=await sealObj({lm:sec,lat:gps?gps.lat:null,lng:gps?gps.lng:null,acc:gps?gps.acc:null});
-    var p={id:S.nid++,c:$("cat").value,pubArea:pub,encLoc:encLoc,t:t,v:1,at:Date.now(),st:0};
-    if(pendingImg){p.img=pendingImg;if(pendingGeoMeta)p.geo=pendingGeoMeta}
-    S.posts.push(p);S.voted[p.id]=1;
-    if(save()){
-      if(officialKey)await refreshDecCache();
-      filterSt="all";
-      $("txt").value="";$("pubLoc").value="";$("secLoc").value="";
-      pendingImg=null;pendingGeoRaw=null;pendingGeoMeta=null;$("photoIn").value="";renderPreview();
-      renderFeed(p.id);renderChamp();toast(tr("posted"));
-    }else{
-      S.posts.pop();delete S.voted[p.id];
-    }
+    var payload={c:$("cat").value,pubArea:pub,encLoc:encLoc,t:t,v:1,at:Date.now(),st:0};
+    if(pendingImg){payload.img=pendingImg;if(pendingGeoMeta)payload.geo=pendingGeoMeta}
+    var postRes=await fbReq("/issues.json","POST",payload);
+    var fbKey=postRes&&postRes.name?postRes.name:String(Date.now());
+    payload.id=fbKey;
+    S.posts.push(payload);S.myPosts[fbKey]=1;S.voted[fbKey]=1;
+    if(officialKey)await refreshDecCache();
+    filterSt="all";
+    $("txt").value="";$("pubLoc").value="";$("secLoc").value="";
+    pendingImg=null;pendingGeoRaw=null;pendingGeoMeta=null;$("photoIn").value="";renderPreview();
+    setSyncPill("live");
+    renderFeed(fbKey);renderChamp();toast(tr("posted"));
+    syncFromCloud(false);
   }catch(err){
-    toast(tr("cryptoErr"));
+    setSyncPill("err");
+    toast(err&&err.message==="no-crypto"?tr("cryptoErr"):tr("cloudErrMsg"));
   }finally{
     btn.disabled=false;
   }
@@ -1181,11 +1317,22 @@ $("qs").addEventListener("click",function(e){
   if(b.dataset.k==="f")U.f=i;else{U.a[+b.dataset.k]=i;U.f=null}
   renderSurvey();
 });
-$("subBtn").onclick=function(){
-  var t=T[U.t],l=L(),sev=U.a.reduce(function(s,v,i){return s+v/(t.qs[i].o[l].length-1)},0)/3,f=followUp(t);
-  S.resp.push({t:U.t,a:U.a.slice(),fq:f.q,fa:f.o[U.f],sev:sev,at:Date.now()});
-  save();U={t:null,a:[null,null,null],f:null};renderSurvey();renderChamp();toast(tr("srvSaved"));renderSummary(true);
-  window.scrollTo(0,0);
+$("subBtn").onclick=async function(){
+  var sb=$("subBtn");sb.disabled=true;setSyncPill("sync");
+  try{
+    var t=T[U.t],l=L(),sev=U.a.reduce(function(s,v,i){return s+v/(t.qs[i].o[l].length-1)},0)/3,f=followUp(t);
+    var rec={t:U.t,a:U.a.slice(),fq:f.q,fa:f.o[U.f],sev:sev,at:Date.now()};
+    var r=await fbReq("/surveys.json","POST",rec);
+    rec.id=r&&r.name?r.name:String(Date.now());
+    S.resp.push(rec);S.mySurveys++;
+    U={t:null,a:[null,null,null],f:null};
+    setSyncPill("live");
+    renderSurvey();renderChamp();toast(tr("srvSaved"));renderSummary(true);
+    window.scrollTo(0,0);
+    syncFromCloud(false);
+  }catch(err){
+    setSyncPill("err");sb.disabled=false;toast(tr("cloudErrMsg"));
+  }
 };
 
 /* Municipal ROI, Resource Allocation & AI Diagnostic Engine */
@@ -1227,7 +1374,7 @@ function analyze(){
   var bands=tr("bands"),band=score<25?bands[0]:score<50?bands[1]:score<75?bands[2]:bands[3];
   var locs={},words={},faCounts={};
   P.forEach(function(p){
-    var area=(p.pubArea||p.loc||"").trim();
+    var area=String(p.pubArea||p.loc||"").trim();
     var l=area.toLowerCase().replace(/\s+/g," ");
     if(l){locs[l]=locs[l]||{n:area,c:0,v:0,pi:0};locs[l].c++;locs[l].v+=p.v;locs[l].pi+=Math.max(0,priorityIndex(p))}
     var seen={};(p.t.toLowerCase().match(/[a-z]{4,}|[\u0900-\u097F]{3,}/g)||[]).forEach(function(w){if(STOP.indexOf(w)<0&&!seen[w]){seen[w]=1;words[w]=(words[w]||0)+1}});
@@ -1246,7 +1393,7 @@ var lastBrief="";
 function brief(a){
   var l=L(),d=new Date().toLocaleDateString(l==="hi"?"hi-IN":"en-IN",{day:"numeric",month:"long",year:"numeric"});
   if(l==="hi"){
-    var H=["आधिकारिक वार्ड ब्रीफ़ — CivicPulse","सेवा में: माननीय पार्षद / वार्ड अधिकारी","वार्ड / क्षेत्र: "+(wardName()||"निर्दिष्ट नहीं"),"दिनांक: "+d,"",
+    var H=["आधिकारिक वार्ड ब्रीफ़ — CivicPulse","सेवा में: माननीय पार्षद / वार्ड अधिकारी","वार्ड / क्षेत्र: "+wardName(),"दिनांक: "+d,"",
     "1. सारांश","वार्ड तात्कालिकता स्कोर: "+a.score+"/100 ("+a.band+")","दर्ज शिकायतें: "+a.P.length+" ("+a.res+" हल, "+a.open.length+" खुली, "+a.breaches+" SLA उल्लंघन >48 घंटे)","फ़ोटो प्रमाण: "+a.photos+" सुरक्षित फ़ोटो ("+a.verified+" पहले/बाद सत्यापित)","प्राप्त सर्वे जवाब: "+a.R.length,"",
     "2. प्राथमिकता समाधान व संसाधन बँटवारा"];
     a.ranked.forEach(function(x,i){H.push((i+1)+". "+FIX[x.k].hi[0]+" — "+x.votes+" अपवोट, "+x.resp+" सर्वे, आवंटन "+x.pct+"%। अनुमानित बचत: "+inr(FIX[x.k].s)+"/वर्ष।")});
@@ -1265,7 +1412,7 @@ function brief(a){
     "","CivicPulse द्वारा तैयार — Built by Rydham Rathore।");
     return H.join("\n");
   }
-  var Lns=["OFFICIAL WARD BRIEF — CivicPulse","To: The Ward Councillor / Ward Officer","Ward / Area: "+(wardName()||"Not specified"),"Date: "+d,"",
+  var Lns=["OFFICIAL WARD BRIEF — CivicPulse","To: The Ward Councillor / Ward Officer","Ward / Area: "+wardName(),"Date: "+d,"",
   "1. EXECUTIVE OVERVIEW","Ward Urgency Score: "+a.score+"/100 ("+a.band+")","Citizen Reports: "+a.P.length+" ("+a.res+" resolved, "+a.open.length+" open, "+a.breaches+" SLA breached >48h)","Forensic Proof: "+a.photos+" privacy-masked photos ("+a.verified+" Before/After verified)","Survey Replies: "+a.R.length,"",
   "2. PRIORITY FIXES & RESOURCE ALLOCATION"];
   a.ranked.forEach(function(x,i){Lns.push((i+1)+". "+FIX[x.k].en[0]+" — "+x.votes+" upvotes, "+x.resp+" survey, recommended allocation "+x.pct+"%. Est. saving: "+inr(FIX[x.k].s)+"/yr.")});
@@ -1287,11 +1434,11 @@ function brief(a){
 
 function buildDossier(a){
   var hi=L()==="hi",d=new Date().toLocaleDateString(hi?"hi-IN":"en-IN",{day:"2-digit",month:"short",year:"numeric"});
-  var ref="CP-"+new Date().getFullYear()+"-"+String(Math.max(1,S.nid-1)).padStart(3,"0");
-  var wn=wardName()||(hi?"निर्दिष्ट नहीं":"Not Specified");
+  var ref="CP-"+new Date().getFullYear()+"-"+String(Math.max(1,S.posts.length)).padStart(3,"0");
+  var wn=wardName();
   var resRate=a.P.length?Math.round(a.res/a.P.length*100)+"%":"–";
   var topOpen=sortByPriority(S.posts).filter(function(p){return p.st!==2}).slice(0,5);
-  var h='<div class="pd-hdr"><div><h1 class="pd-title">'+(hi?'आधिकारिक वार्ड गवर्नेंस डोज़ियर':'OFFICIAL WARD GOVERNANCE DOSSIER')+'</h1><div class="pd-sub">CivicPulse Municipal Intelligence • Encrypted Civic Governance Report</div></div>'+
+  var h='<div class="pd-hdr"><div><h1 class="pd-title">'+(hi?'आधिकारिक वार्ड गवर्नेंस डोज़ियर':'OFFICIAL WARD GOVERNANCE DOSSIER')+'</h1><div class="pd-sub">CivicPulse Municipal Intelligence • Cloud-Synced Encrypted Civic Report</div></div>'+
     '<div class="pd-meta"><b>'+(hi?'वार्ड: ':'Ward: ')+'</b>'+esc(wn)+'<br><b>'+(hi?'दिनांक: ':'Date: ')+'</b>'+esc(d)+' &nbsp;|&nbsp; <b>Ref:</b> '+ref+'</div></div>';
 
   h+='<div class="pd-grid">'+
@@ -1325,7 +1472,7 @@ function buildDossier(a){
   h+='<div class="pd-roi"><div><b>'+(hi?'नगर पालिका ROI और सुरक्षा स्थिति: ':'Municipal ROI & Privacy Status: ')+'</b>'+a.photos+' '+(hi?'सुरक्षित फ़ोटो':'privacy-masked photos')+' ('+a.verified+' '+(hi?'सत्यापित समाधान':'verified Before/After')+') • '+(officialKey?(hi?'अनलॉक्ड अधिकारी डोज़ियर':'Authorized Official Unlock Active'):(hi?'सटीक स्थान एन्क्रिप्टेड':'Pinpoint GPS Encrypted'))+'</div><div><b>'+(hi?'1,000 घरों का अनुमान: ':'At 1,000 Households: ')+'</b>'+inr(a.proj)+' / '+Math.round(a.projHr)+' '+(hi?'घंटे':'hrs')+'</div></div>';
 
   h+='<div class="pd-sign"><div><div class="pd-line"></div>'+(hi?'वार्ड पार्षद / अध्यक्ष के हस्ताक्षर व मुहर':'Ward Councillor Signature & Stamp')+'</div><div><div class="pd-line"></div>'+(hi?'वार्ड अधिकारी / सफ़ाई निरीक्षक':'Ward Officer / Sanitation Inspector')+'</div></div>';
-  h+='<div class="pd-foot">CivicPulse — Built by Rydham Rathore • '+(hi?'नागरिक-सत्यापित डेटा पर आधारित रिपोर्ट':'Generated from citizen-verified civic intelligence')+'</div>';
+  h+='<div class="pd-foot">CivicPulse — Built by Rydham Rathore • '+(hi?'क्लाउड-सिंक्ड नागरिक डेटा पर आधारित रिपोर्ट':'Generated from live cloud civic intelligence')+'</div>';
   $("printDossier").innerHTML=h;
 }
 
@@ -1386,7 +1533,7 @@ function renderSummary(animate){
     $("waBrief").href="https://wa.me/?text="+encodeURIComponent(lastBrief);
     buildDossier(a);
   }
-  if(animate){el.innerHTML='<div class="ai"><b class="dots">'+esc(tr("aiBusy"))+'</b></div>';setTimeout(draw,800)}else draw();
+  if(animate){el.innerHTML='<div class="ai"><b class="dots">'+esc(tr("aiBusy"))+'</b></div>';setTimeout(draw,600)}else draw();
 }
 $("sum").addEventListener("click",function(e){
   if(e.target.id==="prn"){
@@ -1407,10 +1554,14 @@ document.querySelector("nav").addEventListener("click",function(e){
   $("feed").hidden=t!=="feed";$("survey").hidden=t!=="survey";
   $("t1").setAttribute("aria-selected",t==="feed");$("t2").setAttribute("aria-selected",t==="survey");
   window.scrollTo(0,0);
-  if(t==="survey")renderSummary(true);
+  if(t==="survey"){renderSummary(true);syncFromCloud(false)}
 });
 
+/* Live Cloud Polling */
 applyLang();
+syncFromCloud(true);
+setInterval(function(){if(!document.hidden)syncFromCloud(false)},5000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)syncFromCloud(false)});
 </script>
 </body>
 </html>

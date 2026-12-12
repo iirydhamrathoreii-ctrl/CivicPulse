@@ -4,13 +4,11 @@ import {
   CT,
   I18N,
   IMP_HI,
-  T,
   type SurveyTrackConfig,
 } from '../data/i18n';
 import type {
   AllocationBucket,
   CivicAnalysis,
-  DecryptedLocation,
   GovtProject,
   IssuePost,
   Lang,
@@ -137,28 +135,6 @@ export function sortByPriority(posts: IssuePost[], nowMs = Date.now()): IssuePos
     if (a.st === 2) return (b.resAt || b.at) - (a.resAt || a.at) || b.v - a.v;
     return priorityIndex(b, nowMs) - priorityIndex(a, nowMs) || b.v - a.v || a.at - b.at;
   });
-}
-
-export function mapUrlFor(
-  dec: DecryptedLocation | null | undefined,
-  p: IssuePost,
-  wardLabel: string,
-  lang: Lang
-): string {
-  if (dec && typeof dec.lat === 'number' && typeof dec.lng === 'number' && isFinite(dec.lat) && isFinite(dec.lng)) {
-    return `https://maps.google.com/?q=${dec.lat.toFixed(6)},${dec.lng.toFixed(6)}`;
-  }
-  if (dec && dec.lm) {
-    return `https://maps.google.com/?q=${encodeURIComponent(`${dec.lm}, ${postPubArea(p, lang)}, ${wardLabel}`)}`;
-  }
-  return '';
-}
-
-export function fmtLatLng(lat: number | null | undefined, lng: number | null | undefined, lang: Lang): string {
-  if (typeof lat !== 'number' || typeof lng !== 'number' || !isFinite(lat) || !isFinite(lng)) {
-    return I18N[lang].noGps;
-  }
-  return `${Math.abs(lat).toFixed(5)}°${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lng).toFixed(5)}°${lng >= 0 ? 'E' : 'W'}`;
 }
 
 export function followUpQuestion(
@@ -338,9 +314,7 @@ export function analyzeCivicData(
 export function buildOfficialBrief(
   a: CivicAnalysis,
   wardLabel: string,
-  lang: Lang,
-  isOfficialUnlocked: boolean,
-  decCache: Record<string, DecryptedLocation>
+  lang: Lang
 ): string {
   const d = new Date().toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', {
     day: 'numeric',
@@ -359,28 +333,26 @@ export function buildOfficialBrief(
       `${inr(a.saveRs)} (${a.N} inputs)`,
   ];
 
-  if (isOfficialUnlocked) {
+  const topOpen = sortByPriority(a.P)
+    .filter((p) => p.st !== 2)
+    .slice(0, 6);
+  if (topOpen.length) {
     lines.push(
       '',
-      lang === 'hi' ? 'प्राथमिक टिकट व डिक्रिप्टेड स्थान:' : 'PRIORITY TICKETS & DECRYPTED LOCATIONS:'
+      lang === 'hi' ? 'प्राथमिक सार्वजनिक टिकट:' : 'PRIORITY PUBLIC TICKETS:'
     );
-    sortByPriority(a.P)
-      .filter((p) => p.st !== 2)
-      .slice(0, 8)
-      .forEach((p) => {
-        const dc = decCache[p.id];
-        const mu = mapUrlFor(dc, p, wardLabel, lang);
-        const props = (p.comments || [])
-          .filter((c) => !c.archived && (c.flags || 0) < 3)
-          .slice(0, 2)
-          .map((c) => `${c.fix} / ${c.prev}`)
-          .join(' | ');
-        lines.push(
-          `- ${p.ticketId} [${p.v}▲] ${catLabel(p.c, lang)} @ ${postPubArea(p, lang)} | ${dc?.lm || '—'}${
-            mu ? ` | ${mu}` : ''
-          }${props ? ` | Citizen Proposal: ${props}` : ''}`
-        );
-      });
+    topOpen.forEach((p) => {
+      const props = (p.comments || [])
+        .filter((c) => !c.archived && (c.flags || 0) < 3)
+        .slice(0, 2)
+        .map((c) => `${c.fix} / ${c.prev}`)
+        .join(' | ');
+      lines.push(
+        `- ${p.ticketId} [${p.v}▲] ${catLabel(p.c, lang)} @ ${postPubArea(p, lang)}${
+          props ? ` | Citizen Proposal: ${props}` : ''
+        }`
+      );
+    });
   }
 
   lines.push('', 'CivicPulse — Built by Rydham Rathore');
@@ -391,90 +363,6 @@ export function csvSafe(v: string | number | null | undefined): string {
   let s = String(v === undefined || v === null ? '' : v).replace(/\r?\n/g, ' ');
   if (/^[=+\-@]/.test(s)) s = "'" + s;
   return '"' + s.replace(/"/g, '""') + '"';
-}
-
-export function buildCsvReport(
-  a: CivicAnalysis,
-  lang: Lang,
-  decCache: Record<string, DecryptedLocation>,
-  wardLabel: string,
-  nowMs = Date.now()
-): string {
-  const stn = I18N[lang].stn;
-  const rows: string[] = [
-    [
-      'Ticket ID',
-      'PIN',
-      'Status',
-      'Category',
-      'Public Area',
-      'Decrypted Landmark',
-      'Lat',
-      'Lng',
-      'Google Maps Link',
-      'Upvotes',
-      'SLA Hours',
-      'Dispatched',
-      'Description',
-      'Citizen Proposals',
-    ]
-      .map(csvSafe)
-      .join(','),
-  ];
-
-  sortByPriority(a.P, nowMs).forEach((p) => {
-    const dc = decCache[p.id];
-    const mu = mapUrlFor(dc, p, wardLabel, lang);
-    const slaH = p.st === 2 ? 0 : Math.round((nowMs - p.at) / 3600000);
-    const props = (p.comments || [])
-      .filter((c) => !c.archived && (c.flags || 0) < 3)
-      .map((c) => `[${c.imp}] ${c.fix} / ${c.prev}`)
-      .join(' | ');
-    rows.push(
-      [
-        p.ticketId,
-        postPin(p),
-        stn[p.st],
-        catLabel(p.c, lang),
-        postPubArea(p, lang),
-        dc?.lm || '',
-        typeof dc?.lat === 'number' ? dc.lat.toFixed(6) : '',
-        typeof dc?.lng === 'number' ? dc.lng.toFixed(6) : '',
-        mu,
-        p.v,
-        slaH,
-        p.dispatchedAt ? new Date(p.dispatchedAt).toISOString() : '',
-        p.t,
-        props,
-      ]
-        .map(csvSafe)
-        .join(',')
-    );
-  });
-
-  rows.push(
-    '',
-    ['Survey Topic', 'PIN', 'Severity (0-1)', 'Follow-up Question', 'Follow-up Answer', 'Date']
-      .map(csvSafe)
-      .join(',')
-  );
-
-  a.R.forEach((r) => {
-    rows.push(
-      [
-        T[r.t] ? T[r.t].n.en : r.t,
-        r.pin || '825107',
-        r.sev.toFixed(2),
-        r.fq,
-        r.fa,
-        new Date(r.at).toISOString(),
-      ]
-        .map(csvSafe)
-        .join(',')
-    );
-  });
-
-  return '\uFEFF' + rows.join('\r\n');
 }
 
 export function waLink(p: IssuePost, lang: Lang, shareUrl: string): string {
@@ -513,4 +401,3 @@ export function filterAndSortIssues(
   }
   return sortByPriority(matching, now);
 }
-

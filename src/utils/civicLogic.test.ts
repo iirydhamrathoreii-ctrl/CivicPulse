@@ -47,7 +47,7 @@ test('I18N defines trkShort labels for all 4 tracks in both EN and HI', () => {
 });
 
 test('priorityIndex and slaInfo score open, breached, and resolved issues accurately', () => {
-  const now = 1_700_000_000_000 + 50 * 3600_000; // 50 hours later
+  const now = 1_700_000_000_000 + 50 * 3600_000;
   const breached = makePost({ v: 4, img: 'data:image/jpeg;base64,x' });
   const resolved = makePost({ id: 'p2', st: 2, resAt: 1_700_000_000_000 + 2 * 3600_000 });
 
@@ -55,7 +55,6 @@ test('priorityIndex and slaInfo score open, breached, and resolved issues accura
   assert.equal(slaBreached.breach, true);
   assert.equal(slaBreached.cls, 'breach');
 
-  // 4*10 + 48*0.5 + 20 (breach) + 2 (photo) = 86
   assert.equal(priorityIndex(breached, now), 86);
   assert.equal(priorityIndex(resolved, now), -1);
 
@@ -134,18 +133,13 @@ test('profanity filter, Swachh AI topic guard, and csvSafe formula-injection pro
   assert.equal(csvSafe('Normal "quoted" text'), '"Normal ""quoted"" text"');
 });
 
-test('buildOfficialBrief includes decrypted locations only when official access is unlocked', () => {
+test('buildOfficialBrief keeps public output free of private exact landmarks', () => {
   const now = 1_700_000_000_000;
   const posts = [makePost({ id: 'p1', at: now })];
   const analysis = analyzeCivicData(posts, [], '825107', 'en', now);
-  const dec = {
-    p1: { lm: 'Behind Shiv Mandir Gate 2', lat: 23.98765, lng: 86.01234, afterLat: null, afterLng: null },
-  };
-  const publicBrief = buildOfficialBrief(analysis, '825107 · Isri Bazar', 'en', false, dec);
-  assert.equal(publicBrief.includes('Behind Shiv Mandir Gate 2'), false);
-
-  const officialBrief = buildOfficialBrief(analysis, '825107 · Isri Bazar', 'en', true, dec);
-  assert.equal(officialBrief.includes('Behind Shiv Mandir Gate 2'), true);
+  const publicBrief = buildOfficialBrief(analysis, '825107 · Isri Bazar', 'en');
+  assert.equal(publicBrief.includes('Isri Bazar Chowk'), true);
+  assert.equal(publicBrief.includes('#CP-825107-001'), true);
 });
 
 test('filterAndSortIssues filters by status/query and supports votes and newest sorts', () => {
@@ -178,4 +172,3 @@ test('filterAndSortIssues filters by status/query and supports votes and newest 
     ['c', 'a', 'b']
   );
 });
-

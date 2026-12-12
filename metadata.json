@@ -1,0 +1,6 @@
+{
+  "name": "CivicPulse",
+  "description": "Institutional-grade, cloud-synced civic governance and municipal intelligence platform for Indian wards with encrypted pinpoint locations, SLA tracking, Govt Projects tracker, Swachh AI, municipal polls, and 1-click executive data exports.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -14,9 +14,6 @@ interface HeaderBarProps {
   wardLabel: string;
   onSelectPin: (pin: string, labelEn: string, labelHi: string) => void;
   projects: GovtProject[];
-  isOfficialUnlocked: boolean;
-  onAdvanceProject: (proj: GovtProject) => Promise<void>;
-  onCreateProject: (data: { title: string; ticketId: string; targetDate: string }) => Promise<void>;
   cloudState: 'live' | 'sync' | 'err';
   myReportedCount: number;
   myUpvotedCount: number;
@@ -35,9 +32,6 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   wardLabel,
   onSelectPin,
   projects,
-  isOfficialUnlocked,
-  onAdvanceProject,
-  onCreateProject,
   cloudState,
   myReportedCount,
   myUpvotedCount,
@@ -50,15 +44,10 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   const [customOpen, setCustomOpen] = useState(false);
   const [cPin, setCPin] = useState('');
   const [cPlace, setCPlace] = useState('');
-  const [prjTitle, setPrjTitle] = useState('');
-  const [prjTkt, setPrjTkt] = useState('');
-  const [prjDate, setPrjDate] = useState('');
-  const [savingProj, setSavingProj] = useState(false);
 
   const openProjCount = projects.filter((p) => p.stage < 2).length;
   const totalActions = myReportedCount + myUpvotedCount + mySurveysCount;
   const isChamp = totalActions >= 3;
-
   const hasPreset = PINS.some((x) => x.pin === pin);
 
   const handlePinSelect = (val: string) => {
@@ -68,9 +57,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     }
     setCustomOpen(false);
     const f = PINS.find((x) => x.pin === val);
-    if (f) {
-      onSelectPin(f.pin, f.en, f.hi);
-    }
+    if (f) onSelectPin(f.pin, f.en, f.hi);
     setPinOpen(false);
   };
 
@@ -89,31 +76,11 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     setPinOpen(false);
   };
 
-  const handleCreateProj = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const ttl = prjTitle.trim();
-    if (ttl.length < 4 || savingProj) return;
-    setSavingProj(true);
-    try {
-      await onCreateProject({
-        title: ttl,
-        ticketId: prjTkt.trim(),
-        targetDate: prjDate || new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10),
-      });
-      setPrjTitle('');
-      setPrjTkt('');
-      setPrjDate('');
-    } finally {
-      setSavingProj(false);
-    }
-  };
-
   const syncText =
     cloudState === 'err' ? dict.cloudErr : cloudState === 'sync' ? dict.cloudSync : dict.cloudLive;
 
   return (
     <header className="border-b" style={{ borderColor: 'var(--line)', backgroundColor: 'var(--card)' }}>
-      {/* Top Bar Contract: Zone 1 Brand — Zone 2 Nav Links — Zone 3 Language Toggle */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4 md:gap-8">
         <a
           href="#top"
@@ -301,7 +268,6 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               |
             </span>
 
-            {/* Real Firebase telemetry connection indicator */}
             <div
               id="syncPill"
               className="inline-flex items-center gap-1.5 font-semibold whitespace-nowrap shrink-0"
@@ -345,9 +311,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                     {lang === 'hi' ? x.hi : x.en}
                   </option>
                 ))}
-                {!hasPreset && (
-                  <option value={pin}>{wardLabel}</option>
-                )}
+                {!hasPreset && <option value={pin}>{wardLabel}</option>}
               </select>
 
               {customOpen && (
@@ -393,7 +357,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           </div>
         )}
 
-        {/* Active Govt Projects Drawer */}
+        {/* Active Govt Projects Read-Only Public Tracker Drawer */}
         {projOpen && (
           <div
             id="projDrawer"
@@ -408,7 +372,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 {dict.projEmpty}
               </p>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-1">
                 {projects
                   .slice()
                   .sort((a, b) => a.stage - b.stage || b.at - a.at)
@@ -418,15 +382,13 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                       className="rounded-xl border p-3 text-sm"
                       style={{ backgroundColor: 'var(--card)', borderColor: 'var(--line)' }}
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="font-semibold">
-                          {pr.ticketId && (
-                            <span className="font-mono-num text-xs mr-2" style={{ color: 'var(--mute)' }}>
-                              {pr.ticketId}
-                            </span>
-                          )}
-                          <span>{pr.title}</span>
-                        </div>
+                      <div className="font-semibold">
+                        {pr.ticketId && (
+                          <span className="font-mono-num text-xs mr-2" style={{ color: 'var(--mute)' }}>
+                            {pr.ticketId}
+                          </span>
+                        )}
+                        <span>{pr.title}</span>
                       </div>
                       <div className="grid grid-cols-3 gap-1.5 my-2.5">
                         {dict.projStages.map((stLabel, idx) => {
@@ -450,77 +412,14 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                           );
                         })}
                       </div>
-                      <div className="flex items-center justify-between text-xs" style={{ color: 'var(--mute)' }}>
-                        <span>{pr.targetDate ? `${dict.projTarget}: ${pr.targetDate}` : ''}</span>
-                        {isOfficialUnlocked && pr.stage < 2 && (
-                          <button
-                            type="button"
-                            onClick={() => onAdvanceProject(pr)}
-                            className="font-semibold underline cursor-pointer"
-                            style={{ color: 'var(--green)' }}
-                          >
-                            {dict.projNext}
-                          </button>
-                        )}
-                      </div>
+                      {pr.targetDate && (
+                        <div className="text-xs" style={{ color: 'var(--mute)' }}>
+                          {dict.projTarget}: {pr.targetDate}
+                        </div>
+                      )}
                     </div>
                   ))}
               </div>
-            )}
-
-            {isOfficialUnlocked && (
-              <form
-                onSubmit={handleCreateProj}
-                className="pt-3 border-t flex flex-col md:flex-row gap-2"
-                style={{ borderColor: 'var(--line)' }}
-              >
-                <input
-                  type="text"
-                  value={prjTitle}
-                  onChange={(e) => setPrjTitle(e.target.value)}
-                  maxLength={90}
-                  placeholder={dict.projTitlePh}
-                  className="flex-1 rounded-lg border px-3 py-2 text-sm"
-                  style={{
-                    backgroundColor: 'var(--card)',
-                    borderColor: 'var(--line)',
-                    color: 'var(--ink)',
-                  }}
-                />
-                <input
-                  type="text"
-                  value={prjTkt}
-                  onChange={(e) => setPrjTkt(e.target.value)}
-                  maxLength={24}
-                  placeholder={dict.projTktPh}
-                  className="md:w-44 rounded-lg border px-3 py-2 text-sm"
-                  style={{
-                    backgroundColor: 'var(--card)',
-                    borderColor: 'var(--line)',
-                    color: 'var(--ink)',
-                  }}
-                />
-                <input
-                  type="date"
-                  value={prjDate}
-                  onChange={(e) => setPrjDate(e.target.value)}
-                  aria-label={dict.projTarget}
-                  className="md:w-40 rounded-lg border px-3 py-2 text-sm"
-                  style={{
-                    backgroundColor: 'var(--card)',
-                    borderColor: 'var(--line)',
-                    color: 'var(--ink)',
-                  }}
-                />
-                <button
-                  type="submit"
-                  disabled={savingProj}
-                  className="px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap cursor-pointer"
-                  style={{ backgroundColor: 'var(--blue)', color: '#ffffff' }}
-                >
-                  {dict.projSave}
-                </button>
-              </form>
             )}
           </div>
         )}

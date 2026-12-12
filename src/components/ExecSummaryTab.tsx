@@ -1,16 +1,7 @@
 import React, { useState } from 'react';
-import {
-  Copy,
-  Database,
-  ExternalLink,
-  FileSpreadsheet,
-  FileText,
-  Lock,
-  Share2,
-} from 'lucide-react';
+import { Copy, Lock, Share2 } from 'lucide-react';
 import { FIX, I18N, T } from '../data/i18n';
 import type {
-  DecryptedLocation,
   GovtProject,
   IssuePost,
   Lang,
@@ -19,16 +10,12 @@ import type {
 } from '../types/civic';
 import {
   analyzeCivicData,
-  buildCsvReport,
   buildOfficialBrief,
   catLabel,
-  fmtLatLng,
   inr,
-  mapUrlFor,
   postPubArea,
   sortByPriority,
 } from '../utils/civicLogic';
-import { OfficialAuthBox } from './OfficialAuthBox';
 
 interface ExecSummaryTabProps {
   lang: Lang;
@@ -36,27 +23,15 @@ interface ExecSummaryTabProps {
   wardLabel: string;
   posts: IssuePost[];
   surveys: SurveyResponse[];
-  polls: MunicipalPoll[];
-  projects: GovtProject[];
-  isOfficialUnlocked: boolean;
-  decCache: Record<string, DecryptedLocation>;
+  polls?: MunicipalPoll[];
+  projects?: GovtProject[];
+  isOfficialUnlocked?: boolean;
+  decCache?: Record<string, unknown>;
   nowMs: number;
-  onUnlock: (pass: string) => Promise<boolean>;
-  onLock: () => void;
-  onStampDispatched: (openIssues: IssuePost[]) => Promise<void>;
+  onUnlock?: (pass: string) => Promise<boolean>;
+  onLock?: () => void;
+  onStampDispatched?: (openIssues: IssuePost[]) => Promise<void>;
   onToast: (msg: string) => void;
-}
-
-function downloadFile(name: string, mime: string, content: string) {
-  const b = new Blob([content], { type: mime });
-  const u = URL.createObjectURL(b);
-  const a = document.createElement('a');
-  a.href = u;
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(u), 1000);
 }
 
 export const ExecSummaryTab: React.FC<ExecSummaryTabProps> = ({
@@ -65,14 +40,7 @@ export const ExecSummaryTab: React.FC<ExecSummaryTabProps> = ({
   wardLabel,
   posts,
   surveys,
-  polls,
-  projects,
-  isOfficialUnlocked,
-  decCache,
   nowMs,
-  onUnlock,
-  onLock,
-  onStampDispatched,
   onToast,
 }) => {
   const dict = I18N[lang];
@@ -80,57 +48,8 @@ export const ExecSummaryTab: React.FC<ExecSummaryTabProps> = ({
 
   const analysis = analyzeCivicData(posts, surveys, pin, lang, nowMs);
   const briefText = analysis.N
-    ? buildOfficialBrief(analysis, wardLabel, lang, isOfficialUnlocked, decCache)
+    ? buildOfficialBrief(analysis, wardLabel, lang)
     : '';
-
-  const handlePdfAndEmail = async () => {
-    if (!isOfficialUnlocked || !analysis.N) return;
-    const openList = analysis.P.filter((p) => p.st !== 2);
-    await onStampDispatched(openList);
-    onToast(dict.dispatchedToast);
-    const mailHref = `mailto:?subject=${encodeURIComponent(
-      `CivicPulse Official Briefing — ${wardLabel}`
-    )}&body=${encodeURIComponent(briefText)}`;
-    try {
-      window.print();
-    } catch {
-      onToast(dict.printErr);
-    }
-    setTimeout(() => {
-      const ml = document.createElement('a');
-      ml.href = mailHref;
-      ml.click();
-    }, 450);
-  };
-
-  const handleCsvDownload = () => {
-    if (!isOfficialUnlocked || !analysis.N) return;
-    const csv = buildCsvReport(analysis, lang, decCache, wardLabel, nowMs);
-    downloadFile(
-      `civicpulse-${pin}-${new Date().toISOString().slice(0, 10)}.csv`,
-      'text/csv;charset=utf-8',
-      csv
-    );
-  };
-
-  const handleJsonDownload = () => {
-    if (!isOfficialUnlocked) return;
-    const snap = {
-      exportedAt: new Date().toISOString(),
-      jurisdiction: wardLabel,
-      pin,
-      issues: posts,
-      decryptedLocations: decCache,
-      surveys,
-      polls,
-      projects,
-    };
-    downloadFile(
-      `civicpulse-backup-${new Date().toISOString().slice(0, 10)}.json`,
-      'application/json',
-      JSON.stringify(snap, null, 2)
-    );
-  };
 
   const handleCopyBrief = async () => {
     if (!briefText) return;
@@ -153,15 +72,6 @@ export const ExecSummaryTab: React.FC<ExecSummaryTabProps> = ({
         <h2 className="font-head text-2xl font-bold text-balance" style={{ color: 'var(--ink)' }}>
           {dict.sumHdr}
         </h2>
-        <div className="w-full md:w-96">
-          <OfficialAuthBox
-            lang={lang}
-            isUnlocked={isOfficialUnlocked}
-            onUnlock={onUnlock}
-            onLock={onLock}
-            onToast={onToast}
-          />
-        </div>
       </div>
 
       {analysis.N === 0 ? (
@@ -180,7 +90,6 @@ export const ExecSummaryTab: React.FC<ExecSummaryTabProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Analytics Column */}
           <div className="lg:col-span-7 space-y-4">
-            {/* Urgency Gauge */}
             <div className="rounded-2xl border cp-card p-5">
               <p className="text-sm font-bold mb-3" style={{ color: 'var(--ink)' }}>
                 {dict.urgTitle}
@@ -236,13 +145,14 @@ export const ExecSummaryTab: React.FC<ExecSummaryTabProps> = ({
               </div>
             </div>
 
-            {/* KPIs */}
             <div className="grid grid-cols-3 gap-3">
               <div
                 className="rounded-2xl border p-3.5 text-center"
                 style={{ backgroundColor: 'var(--card)', borderColor: 'var(--line)' }}
               >
-                <div className="font-head text-2xl font-extrabold tabular-nums">{analysis.P.length}</div>
+                <div className="font-head text-2xl font-extrabold tabular-nums">
+                  {analysis.P.length}
+                </div>
                 <div className="text-xs" style={{ color: 'var(--mute)' }}>
                   {dict.kpiPosts}
                 </div>
@@ -251,7 +161,9 @@ export const ExecSummaryTab: React.FC<ExecSummaryTabProps> = ({
                 className="rounded-2xl border p-3.5 text-center"
                 style={{ backgroundColor: 'var(--card)', borderColor: 'var(--line)' }}
               >
-                <div className="font-head text-2xl font-extrabold tabular-nums">{analysis.R.length}</div>
+                <div className="font-head text-2xl font-extrabold tabular-nums">
+                  {analysis.R.length}
+                </div>
                 <div className="text-xs" style={{ color: 'var(--mute)' }}>
                   {dict.kpiReplies}
                 </div>
@@ -272,12 +184,16 @@ export const ExecSummaryTab: React.FC<ExecSummaryTabProps> = ({
               </div>
             </div>
 
-            {/* Evidence summary text strip */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold px-1" style={{ color: 'var(--mute)' }}>
+            <div
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold px-1"
+              style={{ color: 'var(--mute)' }}
+            >
               <span>
                 {dict.resRate}:{' '}
                 <strong style={{ color: 'var(--ink)' }}>
-                  {analysis.P.length ? `${Math.round((analysis.res / analysis.P.length) * 100)}%` : '–'}
+                  {analysis.P.length
+                    ? `${Math.round((analysis.res / analysis.P.length) * 100)}%`
+                    : '–'}
                 </strong>
               </span>
               {analysis.photos > 0 && (
@@ -298,7 +214,6 @@ export const ExecSummaryTab: React.FC<ExecSummaryTabProps> = ({
               )}
             </div>
 
-            {/* Resource Allocation Engine */}
             {analysis.alloc.length > 0 && (
               <div
                 className="rounded-2xl border p-5 space-y-3"
@@ -341,7 +256,6 @@ export const ExecSummaryTab: React.FC<ExecSummaryTabProps> = ({
               </div>
             )}
 
-            {/* Priority Fixes */}
             <div
               className="rounded-2xl border p-5 space-y-4"
               style={{ backgroundColor: 'var(--card)', borderColor: 'var(--line)' }}
@@ -354,7 +268,10 @@ export const ExecSummaryTab: React.FC<ExecSummaryTabProps> = ({
                   const f = FIX[x.k];
                   return (
                     <div key={x.k} className="py-3 first:pt-0 last:pb-0 space-y-1">
-                      <div className="text-xs font-semibold tabular-nums" style={{ color: idx === 0 ? 'var(--amber)' : 'var(--green)' }}>
+                      <div
+                        className="text-xs font-semibold tabular-nums"
+                        style={{ color: idx === 0 ? 'var(--amber)' : 'var(--green)' }}
+                      >
                         #{idx + 1} · {x.votes} {dict.votesWord} · {x.resp} {dict.srvWord} · {x.pct}%
                       </div>
                       <p className="text-sm font-bold" style={{ color: 'var(--ink)' }}>
@@ -363,7 +280,10 @@ export const ExecSummaryTab: React.FC<ExecSummaryTabProps> = ({
                       <p className="text-xs" style={{ color: 'var(--mute)' }}>
                         {f[lang][1]}
                       </p>
-                      <p className="text-xs font-bold tabular-nums" style={{ color: 'var(--green)' }}>
+                      <p
+                        className="text-xs font-bold tabular-nums"
+                        style={{ color: 'var(--green)' }}
+                      >
                         {dict.savesPre}
                         {inr(f.s)}
                         {dict.savesSuf}
@@ -375,9 +295,8 @@ export const ExecSummaryTab: React.FC<ExecSummaryTabProps> = ({
             </div>
           </div>
 
-          {/* Right Analytics & Export Column */}
+          {/* Right Analytics & Public Export Column */}
           <div className="lg:col-span-5 space-y-4">
-            {/* Root-cause & Hotspot Clustering */}
             <div
               className="rounded-2xl border p-5 space-y-3"
               style={{ backgroundColor: 'var(--card)', borderColor: 'var(--line)' }}
@@ -444,59 +363,14 @@ export const ExecSummaryTab: React.FC<ExecSummaryTabProps> = ({
                   <p className="text-xs font-semibold mb-1.5" style={{ color: 'var(--mute)' }}>
                     {dict.decLocHdr}
                   </p>
-                  {isOfficialUnlocked ? (
-                    <div className="space-y-2">
-                      {sortByPriority(analysis.P, nowMs)
-                        .filter((p) => decCache[p.id])
-                        .map((p) => {
-                          const dc = decCache[p.id];
-                          const mu = mapUrlFor(dc, p, wardLabel, lang);
-                          return (
-                            <div
-                              key={p.id}
-                              className="rounded-xl border p-2.5 text-xs space-y-0.5"
-                              style={{
-                                backgroundColor: 'var(--greenSoft)',
-                                borderColor: 'var(--green)',
-                              }}
-                            >
-                              <div className="font-bold" style={{ color: 'var(--green)' }}>
-                                {p.ticketId} · {catLabel(p.c, lang)} · {postPubArea(p, lang)}
-                              </div>
-                              <div>
-                                <strong>{dict.decLm}: </strong>
-                                {dc.lm || '—'} ·{' '}
-                                <span className="font-mono-num">
-                                  {fmtLatLng(dc.lat, dc.lng, lang)}
-                                </span>
-                              </div>
-                              {mu && (
-                                <a
-                                  href={mu}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 font-bold underline"
-                                  style={{ color: 'var(--green)' }}
-                                >
-                                  <span>{dict.openMap}</span>
-                                  <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                                </a>
-                              )}
-                            </div>
-                          );
-                        })}
-                    </div>
-                  ) : (
-                    <p className="flex items-start gap-1.5 text-xs" style={{ color: 'var(--mute)' }}>
-                      <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
-                      <span>{dict.decMaskNote}</span>
-                    </p>
-                  )}
+                  <p className="flex items-start gap-1.5 text-xs" style={{ color: 'var(--mute)' }}>
+                    <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{dict.decMaskNote}</span>
+                  </p>
                 </div>
               )}
             </div>
 
-            {/* Baseline Survey Cost Savings */}
             <div
               className="rounded-2xl border p-5 space-y-2.5"
               style={{ backgroundColor: 'var(--card)', borderColor: 'var(--line)' }}
@@ -523,7 +397,6 @@ export const ExecSummaryTab: React.FC<ExecSummaryTabProps> = ({
               </p>
             </div>
 
-            {/* 1-Click Admin Data Extractor */}
             <div
               className="rounded-2xl border p-5 space-y-2.5"
               style={{ backgroundColor: 'var(--card)', borderColor: 'var(--line)' }}
@@ -531,45 +404,12 @@ export const ExecSummaryTab: React.FC<ExecSummaryTabProps> = ({
               <p className="text-sm font-bold" style={{ color: 'var(--ink)' }}>
                 {dict.extHdr}
               </p>
-              {isOfficialUnlocked ? (
-                <div className="space-y-2">
-                  <button
-                    type="button"
-                    onClick={handlePdfAndEmail}
-                    className="w-full py-2.5 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
-                    style={{ backgroundColor: 'var(--amber)', color: '#2a1d00' }}
-                  >
-                    <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>{dict.btnPdfMail}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleCsvDownload}
-                    className="w-full py-2.5 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
-                    style={{ backgroundColor: 'var(--green)', color: 'var(--onb)' }}
-                  >
-                    <FileSpreadsheet className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>{dict.btnCsv}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleJsonDownload}
-                    className="w-full py-2.5 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer text-white"
-                    style={{ backgroundColor: 'var(--blue)' }}
-                  >
-                    <Database className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>{dict.btnJson}</span>
-                  </button>
-                </div>
-              ) : (
-                <p className="flex items-start gap-1.5 text-xs" style={{ color: 'var(--mute)' }}>
-                  <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
-                  <span>{dict.extLock}</span>
-                </p>
-              )}
+              <p className="flex items-start gap-1.5 text-xs" style={{ color: 'var(--mute)' }}>
+                <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{dict.extLock}</span>
+              </p>
             </div>
 
-            {/* Copy Brief & WhatsApp */}
             <div className="space-y-2">
               <button
                 type="button"
@@ -609,14 +449,11 @@ export const ExecSummaryTab: React.FC<ExecSummaryTabProps> = ({
         </div>
       )}
 
-      {/* Printable A4 Official Municipal Ward Dossier (hidden on screen, shown in @media print) */}
       <PrintDossier
         lang={lang}
         pin={pin}
         wardLabel={wardLabel}
         analysis={analysis}
-        isOfficialUnlocked={isOfficialUnlocked}
-        decCache={decCache}
         nowMs={nowMs}
       />
     </div>
@@ -628,8 +465,6 @@ interface PrintDossierProps {
   pin: string;
   wardLabel: string;
   analysis: ReturnType<typeof analyzeCivicData>;
-  isOfficialUnlocked: boolean;
-  decCache: Record<string, DecryptedLocation>;
   nowMs: number;
 }
 
@@ -638,8 +473,6 @@ const PrintDossier: React.FC<PrintDossierProps> = ({
   pin,
   wardLabel,
   analysis,
-  isOfficialUnlocked,
-  decCache,
   nowMs,
 }) => {
   const dict = I18N[lang];
@@ -667,7 +500,7 @@ const PrintDossier: React.FC<PrintDossierProps> = ({
             {hi ? 'आधिकारिक नगर पालिका वार्ड डोज़ियर' : 'OFFICIAL MUNICIPAL WARD DOSSIER'}
           </h1>
           <div className="pd-sub">
-            CivicPulse Municipal Intelligence · Encrypted Civic Governance Report
+            CivicPulse Municipal Intelligence · Public Civic Governance Summary
           </div>
         </div>
         <div className="pd-meta">
@@ -711,23 +544,21 @@ const PrintDossier: React.FC<PrintDossierProps> = ({
       <div className="pd-sec">
         <h3>
           {hi
-            ? '1. शीर्ष टिकट, डिक्रिप्टेड स्थान और नागरिक समाधान प्रस्ताव'
-            : '1. Priority Tickets, Decrypted Locations & Citizen Prevention Proposals'}
+            ? '1. शीर्ष सार्वजनिक टिकट और नागरिक समाधान प्रस्ताव'
+            : '1. Priority Public Tickets & Citizen Prevention Proposals'}
         </h3>
         <table className="pd-tbl">
           <thead>
             <tr>
               <th>Ticket ID</th>
               <th>{hi ? 'समस्या व वोट' : 'Issue & Votes'}</th>
-              <th>{hi ? 'सटीक स्थान / मैप' : 'Decrypted Location / Map'}</th>
+              <th>{hi ? 'सार्वजनिक क्षेत्र' : 'Public Area'}</th>
               <th>{hi ? 'नागरिक समाधान व रोकथाम' : 'Citizen Proposal'}</th>
             </tr>
           </thead>
           <tbody>
             {topOpen.length > 0 ? (
               topOpen.map((p) => {
-                const dc = isOfficialUnlocked ? decCache[p.id] : undefined;
-                const mu = dc ? mapUrlFor(dc, p, wardLabel, lang) : '';
                 const props = (p.comments || [])
                   .filter((c) => !c.archived && (c.flags || 0) < 3)
                   .slice(0, 2);
@@ -741,23 +572,7 @@ const PrintDossier: React.FC<PrintDossierProps> = ({
                       <br />
                       {p.t}
                     </td>
-                    <td>
-                      {postPubArea(p, lang)}
-                      {dc ? (
-                        <>
-                          <br />
-                          <b>{dc.lm || '—'}</b>
-                          {mu ? (
-                            <>
-                              <br />
-                              {mu}
-                            </>
-                          ) : null}
-                        </>
-                      ) : (
-                        ' 🔒'
-                      )}
-                    </td>
+                    <td>{postPubArea(p, lang)} 🔒</td>
                     <td>
                       {props.length > 0
                         ? props.map((c, idx) => (
@@ -835,7 +650,9 @@ const PrintDossier: React.FC<PrintDossierProps> = ({
           {hi ? 'वार्ड अधिकारी / सफ़ाई निरीक्षक' : 'Ward Officer / Sanitation Inspector'}
         </div>
       </div>
-      <div className="pd-foot">CivicPulse — Built by Rydham Rathore</div>
+      <div className="pd-foot">
+        CivicPulse — Built by Rydham Rathore · © 2026 CivicPulse Global. All Rights Reserved.
+      </div>
     </div>
   );
 };

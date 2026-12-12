@@ -1,20 +1,19 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# CivicPulse Global 🇮🇳🌐
+**Bilingual (English & Hindi) Real-Time Civic Intelligence & Privacy-First Issue Reporting**
 
-# Run and deploy your AI Studio app
+🔗 **Live App:** https://mycivicpulse-global.vercel.app/
 
-This contains everything you need to run your app locally.
+## What CivicPulse Does
+- **PIN-Code Civic Feed:** Citizens report road, water, sanitation, and power issues with live geo-stamped photo evidence.
+- **Instant Bilingual Toggle:** One-tap switching between **English** and **Hindi** for broad accessibility.
+- **Privacy-First Architecture:** Citizen coordinates are encrypted client-side before syncing to **Firebase Realtime Database**, while municipal moderation and decryption remain locked behind **Firebase Authentication** (`UID`-verified database rules).
+- **One-Page Ward Report PDF:** Generates clean, print-ready ward summaries for civic decision-making.
 
-View your app in AI Studio: https://ai.studio/apps/93a1d836-8221-4cb1-a972-b5548bd047bd
+## Tech Stack
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS
+- **Backend & Security:** Firebase Realtime Database, Firebase Authentication, Web Crypto API
 
-## Run Locally
+---
+© 2026 CivicPulse Global. All Rights Reserved.
 
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+ 

@@ -7,6 +7,9 @@ export type TabKey = 'tabFeed' | 'tabSurvey' | 'tabExec';
 export interface EncryptedBlob {
   iv: string;
   ct: string;
+  v?: number;
+  wk?: string;
+  keyRef?: string;
 }
 
 export interface PhotoStampMeta {
@@ -88,14 +91,6 @@ export interface GovtProject {
 export interface CloudinaryConfig {
   cloudName: string;
   uploadPreset: string;
-}
-
-export interface DecryptedLocation {
-  lm: string;
-  lat: number | null;
-  lng: number | null;
-  afterLat: number | null;
-  afterLng: number | null;
 }
 
 export interface PinPreset {
